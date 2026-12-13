@@ -1,0 +1,1569 @@
+[
+ {
+  "section": "tactics",
+  "key": "fork",
+  "n": 100,
+  "min": 1023,
+  "max": 2781,
+  "median": 1496,
+  "tiers": [
+   22,
+   22,
+   23,
+   33
+  ],
+  "sources": {
+   "online": 90,
+   "master": 8,
+   "masterVsMaster": 1,
+   "superGM": 1
+  },
+  "issues": []
+ },
+ {
+  "section": "tactics",
+  "key": "pin",
+  "n": 100,
+  "min": 1017,
+  "max": 2784,
+  "median": 1660,
+  "tiers": [
+   22,
+   22,
+   23,
+   33
+  ],
+  "sources": {
+   "online": 90,
+   "master": 9,
+   "masterVsMaster": 1
+  },
+  "issues": []
+ },
+ {
+  "section": "tactics",
+  "key": "skewer",
+  "n": 100,
+  "min": 1013,
+  "max": 2783,
+  "median": 1474,
+  "tiers": [
+   22,
+   22,
+   23,
+   33
+  ],
+  "sources": {
+   "online": 89,
+   "master": 10,
+   "masterVsMaster": 1
+  },
+  "issues": []
+ },
+ {
+  "section": "tactics",
+  "key": "discoveredAttack",
+  "n": 100,
+  "min": 1019,
+  "max": 2779,
+  "median": 1551,
+  "tiers": [
+   22,
+   22,
+   23,
+   33
+  ],
+  "sources": {
+   "online": 93,
+   "master": 5,
+   "masterVsMaster": 2
+  },
+  "issues": []
+ },
+ {
+  "section": "tactics",
+  "key": "doubleCheck",
+  "n": 50,
+  "min": 1017,
+  "max": 2777,
+  "median": 1680,
+  "tiers": [
+   11,
+   11,
+   11,
+   17
+  ],
+  "sources": {
+   "master": 3,
+   "online": 46,
+   "masterVsMaster": 1
+  },
+  "issues": []
+ },
+ {
+  "section": "tactics",
+  "key": "deflection",
+  "n": 100,
+  "min": 1018,
+  "max": 2786,
+  "median": 1585,
+  "tiers": [
+   22,
+   22,
+   23,
+   33
+  ],
+  "sources": {
+   "online": 90,
+   "superGM": 1,
+   "master": 8,
+   "masterVsMaster": 1
+  },
+  "issues": []
+ },
+ {
+  "section": "tactics",
+  "key": "attraction",
+  "n": 50,
+  "min": 1017,
+  "max": 2783,
+  "median": 1674,
+  "tiers": [
+   11,
+   11,
+   11,
+   17
+  ],
+  "sources": {
+   "online": 47,
+   "master": 3
+  },
+  "issues": []
+ },
+ {
+  "section": "tactics",
+  "key": "capturingDefender",
+  "n": 50,
+  "min": 1019,
+  "max": 2769,
+  "median": 1607,
+  "tiers": [
+   11,
+   11,
+   12,
+   16
+  ],
+  "sources": {
+   "online": 45,
+   "master": 5
+  },
+  "issues": []
+ },
+ {
+  "section": "tactics",
+  "key": "clearance",
+  "n": 50,
+  "min": 1022,
+  "max": 2780,
+  "median": 1873,
+  "tiers": [
+   11,
+   11,
+   11,
+   17
+  ],
+  "sources": {
+   "online": 49,
+   "masterVsMaster": 1
+  },
+  "issues": []
+ },
+ {
+  "section": "tactics",
+  "key": "interference",
+  "n": 50,
+  "min": 1016,
+  "max": 2776,
+  "median": 1712,
+  "tiers": [
+   11,
+   11,
+   11,
+   17
+  ],
+  "sources": {
+   "master": 2,
+   "online": 48
+  },
+  "issues": []
+ },
+ {
+  "section": "tactics",
+  "key": "intermezzo",
+  "n": 50,
+  "min": 1017,
+  "max": 2783,
+  "median": 1692,
+  "tiers": [
+   11,
+   11,
+   11,
+   17
+  ],
+  "sources": {
+   "online": 44,
+   "master": 5,
+   "masterVsMaster": 1
+  },
+  "issues": []
+ },
+ {
+  "section": "tactics",
+  "key": "xRayAttack",
+  "n": 50,
+  "min": 1015,
+  "max": 2719,
+  "median": 1462,
+  "tiers": [
+   12,
+   11,
+   12,
+   15
+  ],
+  "sources": {
+   "online": 49,
+   "master": 1
+  },
+  "issues": []
+ },
+ {
+  "section": "tactics",
+  "key": "trappedPiece",
+  "n": 50,
+  "min": 1019,
+  "max": 2775,
+  "median": 1673,
+  "tiers": [
+   11,
+   11,
+   11,
+   17
+  ],
+  "sources": {
+   "online": 46,
+   "master": 3,
+   "masterVsMaster": 1
+  },
+  "issues": []
+ },
+ {
+  "section": "tactics",
+  "key": "hangingPiece",
+  "n": 50,
+  "min": 1015,
+  "max": 2779,
+  "median": 1613,
+  "tiers": [
+   11,
+   11,
+   11,
+   17
+  ],
+  "sources": {
+   "online": 43,
+   "master": 5,
+   "masterVsMaster": 2
+  },
+  "issues": []
+ },
+ {
+  "section": "tactics",
+  "key": "sacrifice",
+  "n": 100,
+  "min": 1016,
+  "max": 2785,
+  "median": 1719,
+  "tiers": [
+   22,
+   22,
+   23,
+   33
+  ],
+  "sources": {
+   "online": 98,
+   "master": 2
+  },
+  "issues": []
+ },
+ {
+  "section": "tactics",
+  "key": "quietMove",
+  "n": 50,
+  "min": 1019,
+  "max": 2795,
+  "median": 2108,
+  "tiers": [
+   11,
+   11,
+   11,
+   17
+  ],
+  "sources": {
+   "online": 42,
+   "master": 7,
+   "masterVsMaster": 1
+  },
+  "issues": []
+ },
+ {
+  "section": "tactics",
+  "key": "defensiveMove",
+  "n": 50,
+  "min": 1017,
+  "max": 2767,
+  "median": 2024,
+  "tiers": [
+   11,
+   11,
+   11,
+   17
+  ],
+  "sources": {
+   "online": 44,
+   "master": 5,
+   "superGM": 1
+  },
+  "issues": []
+ },
+ {
+  "section": "tactics",
+  "key": "exposedKing",
+  "n": 50,
+  "min": 1017,
+  "max": 2789,
+  "median": 1815,
+  "tiers": [
+   11,
+   11,
+   11,
+   17
+  ],
+  "sources": {
+   "online": 48,
+   "master": 2
+  },
+  "issues": []
+ },
+ {
+  "section": "tactics",
+  "key": "attackingF2F7",
+  "n": 50,
+  "min": 1016,
+  "max": 2758,
+  "median": 1386,
+  "tiers": [
+   11,
+   12,
+   11,
+   16
+  ],
+  "sources": {
+   "online": 43,
+   "master": 7
+  },
+  "issues": []
+ },
+ {
+  "section": "tactics",
+  "key": "kingsideAttack",
+  "n": 50,
+  "min": 1017,
+  "max": 2782,
+  "median": 1491,
+  "tiers": [
+   11,
+   11,
+   11,
+   17
+  ],
+  "sources": {
+   "online": 48,
+   "master": 2
+  },
+  "issues": []
+ },
+ {
+  "section": "tactics",
+  "key": "queensideAttack",
+  "n": 50,
+  "min": 1013,
+  "max": 2788,
+  "median": 1507,
+  "tiers": [
+   11,
+   11,
+   11,
+   17
+  ],
+  "sources": {
+   "online": 49,
+   "master": 1
+  },
+  "issues": []
+ },
+ {
+  "section": "tactics",
+  "key": "advancedPawn",
+  "n": 50,
+  "min": 1018,
+  "max": 2787,
+  "median": 1726,
+  "tiers": [
+   11,
+   11,
+   11,
+   17
+  ],
+  "sources": {
+   "online": 42,
+   "master": 6,
+   "masterVsMaster": 2
+  },
+  "issues": []
+ },
+ {
+  "section": "tactics",
+  "key": "zugzwang",
+  "n": 50,
+  "min": 1016,
+  "max": 2782,
+  "median": 1975,
+  "tiers": [
+   11,
+   11,
+   11,
+   17
+  ],
+  "sources": {
+   "online": 44,
+   "master": 6
+  },
+  "issues": []
+ },
+ {
+  "section": "tactics",
+  "key": "promotion",
+  "n": 50,
+  "min": 1016,
+  "max": 2780,
+  "median": 1634,
+  "tiers": [
+   11,
+   11,
+   11,
+   17
+  ],
+  "sources": {
+   "online": 44,
+   "masterVsMaster": 2,
+   "master": 3,
+   "superGM": 1
+  },
+  "issues": []
+ },
+ {
+  "section": "tactics",
+  "key": "underPromotion",
+  "n": 50,
+  "min": 1023,
+  "max": 2756,
+  "median": 2097,
+  "tiers": [
+   11,
+   12,
+   11,
+   16
+  ],
+  "sources": {
+   "online": 42,
+   "masterVsMaster": 2,
+   "master": 5,
+   "superGM": 1
+  },
+  "issues": []
+ },
+ {
+  "section": "tactics",
+  "key": "enPassant",
+  "n": 50,
+  "min": 1190,
+  "max": 2778,
+  "median": 2015,
+  "tiers": [
+   7,
+   12,
+   13,
+   18
+  ],
+  "sources": {
+   "online": 47,
+   "master": 2,
+   "masterVsMaster": 1
+  },
+  "issues": []
+ },
+ {
+  "section": "tactics",
+  "key": "castling",
+  "n": 50,
+  "min": 1308,
+  "max": 2778,
+  "median": 2250,
+  "tiers": [
+   2,
+   14,
+   14,
+   20
+  ],
+  "sources": {
+   "online": 46,
+   "master": 3,
+   "masterVsMaster": 1
+  },
+  "issues": []
+ },
+ {
+  "section": "tactics",
+  "key": "windmill",
+  "n": 50,
+  "min": 1148,
+  "max": 2687,
+  "median": 2119,
+  "tiers": [
+   8,
+   13,
+   13,
+   16
+  ],
+  "sources": {
+   "online": 50
+  },
+  "issues": []
+ },
+ {
+  "section": "tactics",
+  "key": "equality",
+  "n": 50,
+  "min": 1009,
+  "max": 2539,
+  "median": 1632,
+  "tiers": [
+   13,
+   13,
+   13,
+   11
+  ],
+  "sources": {
+   "online": 49,
+   "master": 1
+  },
+  "issues": []
+ },
+ {
+  "section": "tactics",
+  "key": "mateIn1",
+  "n": 50,
+  "min": 1009,
+  "max": 2256,
+  "median": 1191,
+  "tiers": [
+   16,
+   16,
+   15,
+   3
+  ],
+  "sources": {
+   "online": 39,
+   "master": 11
+  },
+  "issues": []
+ },
+ {
+  "section": "tactics",
+  "key": "mateIn2",
+  "n": 100,
+  "min": 1014,
+  "max": 2560,
+  "median": 1301,
+  "tiers": [
+   25,
+   26,
+   25,
+   24
+  ],
+  "sources": {
+   "online": 98,
+   "master": 2
+  },
+  "issues": []
+ },
+ {
+  "section": "tactics",
+  "key": "mateIn3",
+  "n": 100,
+  "min": 1018,
+  "max": 2676,
+  "median": 1441,
+  "tiers": [
+   23,
+   24,
+   24,
+   29
+  ],
+  "sources": {
+   "online": 99,
+   "masterVsMaster": 1
+  },
+  "issues": []
+ },
+ {
+  "section": "tactics",
+  "key": "mateIn4",
+  "n": 50,
+  "min": 1018,
+  "max": 2738,
+  "median": 1716,
+  "tiers": [
+   11,
+   12,
+   11,
+   16
+  ],
+  "sources": {
+   "online": 49,
+   "master": 1
+  },
+  "issues": []
+ },
+ {
+  "section": "tactics",
+  "key": "mateIn5",
+  "n": 50,
+  "min": 1113,
+  "max": 2722,
+  "median": 2045,
+  "tiers": [
+   10,
+   12,
+   12,
+   16
+  ],
+  "sources": {
+   "online": 44,
+   "master": 6
+  },
+  "issues": []
+ },
+ {
+  "section": "tactics",
+  "key": "backRankMate",
+  "n": 50,
+  "min": 1007,
+  "max": 2427,
+  "median": 1177,
+  "tiers": [
+   14,
+   14,
+   14,
+   8
+  ],
+  "sources": {
+   "online": 48,
+   "master": 2
+  },
+  "issues": []
+ },
+ {
+  "section": "tactics",
+  "key": "smotheredMate",
+  "n": 50,
+  "min": 1006,
+  "max": 2118,
+  "median": 1305,
+  "tiers": [
+   18,
+   18,
+   14,
+   0
+  ],
+  "sources": {
+   "online": 47,
+   "master": 3
+  },
+  "issues": []
+ },
+ {
+  "section": "tactics",
+  "key": "anastasiaMate",
+  "n": 50,
+  "min": 1009,
+  "max": 2235,
+  "median": 1396,
+  "tiers": [
+   16,
+   16,
+   15,
+   3
+  ],
+  "sources": {
+   "online": 48,
+   "master": 2
+  },
+  "issues": []
+ },
+ {
+  "section": "tactics",
+  "key": "arabianMate",
+  "n": 50,
+  "min": 1004,
+  "max": 2392,
+  "median": 1252,
+  "tiers": [
+   14,
+   14,
+   15,
+   7
+  ],
+  "sources": {
+   "online": 43,
+   "master": 6,
+   "masterVsMaster": 1
+  },
+  "issues": []
+ },
+ {
+  "section": "tactics",
+  "key": "bodenMate",
+  "n": 50,
+  "min": 1006,
+  "max": 2149,
+  "median": 1275,
+  "tiers": [
+   17,
+   17,
+   16,
+   0
+  ],
+  "sources": {
+   "master": 6,
+   "online": 44
+  },
+  "issues": []
+ },
+ {
+  "section": "tactics",
+  "key": "doubleBishopMate",
+  "n": 50,
+  "min": 1004,
+  "max": 2363,
+  "median": 1329,
+  "tiers": [
+   15,
+   15,
+   14,
+   6
+  ],
+  "sources": {
+   "online": 45,
+   "master": 4,
+   "masterVsMaster": 1
+  },
+  "issues": []
+ },
+ {
+  "section": "tactics",
+  "key": "dovetailMate",
+  "n": 50,
+  "min": 1007,
+  "max": 2439,
+  "median": 1336,
+  "tiers": [
+   14,
+   14,
+   14,
+   8
+  ],
+  "sources": {
+   "master": 6,
+   "online": 43,
+   "masterVsMaster": 1
+  },
+  "issues": []
+ },
+ {
+  "section": "tactics",
+  "key": "hookMate",
+  "n": 50,
+  "min": 1012,
+  "max": 2500,
+  "median": 1291,
+  "tiers": [
+   14,
+   13,
+   14,
+   9
+  ],
+  "sources": {
+   "online": 43,
+   "master": 6,
+   "masterVsMaster": 1
+  },
+  "issues": []
+ },
+ {
+  "section": "tactics",
+  "key": "epauletteMate",
+  "n": 50,
+  "min": 1012,
+  "max": 2541,
+  "median": 1337,
+  "tiers": [
+   13,
+   13,
+   13,
+   11
+  ],
+  "sources": {
+   "online": 46,
+   "master": 2,
+   "masterVsMaster": 2
+  },
+  "issues": []
+ },
+ {
+  "section": "tactics",
+  "key": "swallowstailMate",
+  "n": 50,
+  "min": 1009,
+  "max": 2475,
+  "median": 1315,
+  "tiers": [
+   14,
+   13,
+   13,
+   10
+  ],
+  "sources": {
+   "online": 48,
+   "master": 2
+  },
+  "issues": []
+ },
+ {
+  "section": "tactics",
+  "key": "morphysMate",
+  "n": 50,
+  "min": 1010,
+  "max": 2473,
+  "median": 1438,
+  "tiers": [
+   13,
+   14,
+   13,
+   10
+  ],
+  "sources": {
+   "online": 46,
+   "master": 3,
+   "masterVsMaster": 1
+  },
+  "issues": []
+ },
+ {
+  "section": "tactics",
+  "key": "operaMate",
+  "n": 50,
+  "min": 1013,
+  "max": 2514,
+  "median": 1364,
+  "tiers": [
+   13,
+   13,
+   13,
+   11
+  ],
+  "sources": {
+   "online": 49,
+   "master": 1
+  },
+  "issues": []
+ },
+ {
+  "section": "tactics",
+  "key": "pillsburysMate",
+  "n": 50,
+  "min": 1023,
+  "max": 2565,
+  "median": 1368,
+  "tiers": [
+   13,
+   12,
+   13,
+   12
+  ],
+  "sources": {
+   "online": 46,
+   "master": 3,
+   "masterVsMaster": 1
+  },
+  "issues": []
+ },
+ {
+  "section": "tactics",
+  "key": "vukovicMate",
+  "n": 50,
+  "min": 1023,
+  "max": 2363,
+  "median": 1559,
+  "tiers": [
+   14,
+   15,
+   15,
+   6
+  ],
+  "sources": {
+   "online": 46,
+   "master": 3,
+   "masterVsMaster": 1
+  },
+  "issues": []
+ },
+ {
+  "section": "tactics",
+  "key": "cornerMate",
+  "n": 50,
+  "min": 1005,
+  "max": 2517,
+  "median": 1379,
+  "tiers": [
+   13,
+   13,
+   13,
+   11
+  ],
+  "sources": {
+   "online": 47,
+   "master": 3
+  },
+  "issues": []
+ },
+ {
+  "section": "tactics",
+  "key": "blindSwineMate",
+  "n": 50,
+  "min": 1008,
+  "max": 2406,
+  "median": 1236,
+  "tiers": [
+   14,
+   14,
+   14,
+   8
+  ],
+  "sources": {
+   "online": 48,
+   "master": 2
+  },
+  "issues": []
+ },
+ {
+  "section": "tactics",
+  "key": "killBoxMate",
+  "n": 50,
+  "min": 1014,
+  "max": 2434,
+  "median": 1493,
+  "tiers": [
+   14,
+   13,
+   14,
+   9
+  ],
+  "sources": {
+   "masterVsMaster": 1,
+   "master": 2,
+   "online": 47
+  },
+  "issues": []
+ },
+ {
+  "section": "tactics",
+  "key": "triangleMate",
+  "n": 50,
+  "min": 1010,
+  "max": 2461,
+  "median": 1338,
+  "tiers": [
+   14,
+   13,
+   13,
+   10
+  ],
+  "sources": {
+   "online": 46,
+   "master": 4
+  },
+  "issues": []
+ },
+ {
+  "section": "tactics",
+  "key": "balestraMate",
+  "n": 50,
+  "min": 1012,
+  "max": 2316,
+  "median": 1569,
+  "tiers": [
+   15,
+   16,
+   15,
+   4
+  ],
+  "sources": {
+   "online": 47,
+   "master": 3
+  },
+  "issues": []
+ },
+ {
+  "section": "middlegame",
+  "key": "mg_classics",
+  "n": 7,
+  "min": 1300,
+  "max": 2300,
+  "median": 1800,
+  "tiers": [
+   1,
+   2,
+   2,
+   2
+  ],
+  "sources": {
+   "classic": 7
+  },
+  "issues": []
+ },
+ {
+  "section": "middlegame",
+  "key": "mg_superGM",
+  "n": 100,
+  "min": 1023,
+  "max": 2567,
+  "median": 1812,
+  "tiers": [
+   25,
+   25,
+   26,
+   24
+  ],
+  "sources": {
+   "superGM": 100
+  },
+  "issues": []
+ },
+ {
+  "section": "middlegame",
+  "key": "mg_sacrifice",
+  "n": 100,
+  "min": 1021,
+  "max": 2788,
+  "median": 1763,
+  "tiers": [
+   22,
+   22,
+   23,
+   33
+  ],
+  "sources": {
+   "master": 87,
+   "masterVsMaster": 12,
+   "superGM": 1
+  },
+  "issues": []
+ },
+ {
+  "section": "middlegame",
+  "key": "mg_mate",
+  "n": 100,
+  "min": 1017,
+  "max": 2744,
+  "median": 1317,
+  "tiers": [
+   22,
+   23,
+   23,
+   32
+  ],
+  "sources": {
+   "master": 88,
+   "masterVsMaster": 11,
+   "superGM": 1
+  },
+  "issues": []
+ },
+ {
+  "section": "middlegame",
+  "key": "mg_kingside",
+  "n": 100,
+  "min": 1019,
+  "max": 2777,
+  "median": 1500,
+  "tiers": [
+   22,
+   22,
+   23,
+   33
+  ],
+  "sources": {
+   "master": 92,
+   "masterVsMaster": 8
+  },
+  "issues": []
+ },
+ {
+  "section": "middlegame",
+  "key": "mg_discovered",
+  "n": 100,
+  "min": 1018,
+  "max": 2776,
+  "median": 1604,
+  "tiers": [
+   22,
+   22,
+   23,
+   33
+  ],
+  "sources": {
+   "master": 91,
+   "masterVsMaster": 7,
+   "superGM": 2
+  },
+  "issues": []
+ },
+ {
+  "section": "middlegame",
+  "key": "mg_deflect",
+  "n": 100,
+  "min": 1019,
+  "max": 2774,
+  "median": 1715,
+  "tiers": [
+   22,
+   22,
+   23,
+   33
+  ],
+  "sources": {
+   "master": 94,
+   "masterVsMaster": 6
+  },
+  "issues": []
+ },
+ {
+  "section": "middlegame",
+  "key": "mg_fork",
+  "n": 100,
+  "min": 1019,
+  "max": 2764,
+  "median": 1582,
+  "tiers": [
+   22,
+   22,
+   23,
+   33
+  ],
+  "sources": {
+   "master": 78,
+   "masterVsMaster": 21,
+   "superGM": 1
+  },
+  "issues": []
+ },
+ {
+  "section": "middlegame",
+  "key": "mg_pinskewer",
+  "n": 100,
+  "min": 1020,
+  "max": 2783,
+  "median": 1699,
+  "tiers": [
+   22,
+   22,
+   23,
+   33
+  ],
+  "sources": {
+   "master": 87,
+   "superGM": 1,
+   "masterVsMaster": 12
+  },
+  "issues": []
+ },
+ {
+  "section": "middlegame",
+  "key": "mg_clearance",
+  "n": 100,
+  "min": 1024,
+  "max": 2776,
+  "median": 1800,
+  "tiers": [
+   22,
+   23,
+   22,
+   33
+  ],
+  "sources": {
+   "master": 87,
+   "masterVsMaster": 13
+  },
+  "issues": []
+ },
+ {
+  "section": "middlegame",
+  "key": "mg_quiet",
+  "n": 100,
+  "min": 1134,
+  "max": 2794,
+  "median": 2201,
+  "tiers": [
+   16,
+   24,
+   24,
+   36
+  ],
+  "sources": {
+   "master": 89,
+   "masterVsMaster": 10,
+   "superGM": 1
+  },
+  "issues": []
+ },
+ {
+  "section": "middlegame",
+  "key": "mg_intermezzo",
+  "n": 100,
+  "min": 1015,
+  "max": 2778,
+  "median": 1728,
+  "tiers": [
+   22,
+   23,
+   22,
+   33
+  ],
+  "sources": {
+   "master": 85,
+   "masterVsMaster": 15
+  },
+  "issues": []
+ },
+ {
+  "section": "middlegame",
+  "key": "mg_defence",
+  "n": 100,
+  "min": 1017,
+  "max": 2792,
+  "median": 2049,
+  "tiers": [
+   22,
+   22,
+   23,
+   33
+  ],
+  "sources": {
+   "master": 89,
+   "masterVsMaster": 11
+  },
+  "issues": []
+ },
+ {
+  "section": "endgame",
+  "key": "eg_pawn",
+  "n": 100,
+  "min": 1016,
+  "max": 2783,
+  "median": 1905,
+  "tiers": [
+   22,
+   22,
+   23,
+   33
+  ],
+  "sources": {
+   "online": 91,
+   "master": 6,
+   "masterVsMaster": 3
+  },
+  "issues": []
+ },
+ {
+  "section": "endgame",
+  "key": "eg_rook",
+  "n": 100,
+  "min": 1018,
+  "max": 2786,
+  "median": 1624,
+  "tiers": [
+   22,
+   22,
+   23,
+   33
+  ],
+  "sources": {
+   "online": 87,
+   "master": 12,
+   "masterVsMaster": 1
+  },
+  "issues": []
+ },
+ {
+  "section": "endgame",
+  "key": "eg_bishop",
+  "n": 100,
+  "min": 1018,
+  "max": 2784,
+  "median": 1836,
+  "tiers": [
+   22,
+   22,
+   23,
+   33
+  ],
+  "sources": {
+   "online": 82,
+   "master": 16,
+   "masterVsMaster": 2
+  },
+  "issues": []
+ },
+ {
+  "section": "endgame",
+  "key": "eg_knight",
+  "n": 100,
+  "min": 1016,
+  "max": 2778,
+  "median": 1847,
+  "tiers": [
+   22,
+   22,
+   23,
+   33
+  ],
+  "sources": {
+   "master": 15,
+   "online": 83,
+   "masterVsMaster": 2
+  },
+  "issues": []
+ },
+ {
+  "section": "endgame",
+  "key": "eg_queen",
+  "n": 100,
+  "min": 1016,
+  "max": 2783,
+  "median": 1592,
+  "tiers": [
+   22,
+   22,
+   23,
+   33
+  ],
+  "sources": {
+   "online": 85,
+   "master": 13,
+   "masterVsMaster": 2
+  },
+  "issues": []
+ },
+ {
+  "section": "endgame",
+  "key": "eg_queenRook",
+  "n": 100,
+  "min": 1019,
+  "max": 2751,
+  "median": 1402,
+  "tiers": [
+   22,
+   23,
+   23,
+   32
+  ],
+  "sources": {
+   "online": 83,
+   "master": 15,
+   "masterVsMaster": 2
+  },
+  "issues": []
+ },
+ {
+  "section": "endgame",
+  "key": "eg_zugzwang",
+  "n": 100,
+  "min": 1016,
+  "max": 2782,
+  "median": 1975,
+  "tiers": [
+   22,
+   22,
+   23,
+   33
+  ],
+  "sources": {
+   "online": 92,
+   "masterVsMaster": 2,
+   "master": 5,
+   "superGM": 1
+  },
+  "issues": []
+ },
+ {
+  "section": "endgame",
+  "key": "eg_promotion",
+  "n": 100,
+  "min": 1015,
+  "max": 2783,
+  "median": 1632,
+  "tiers": [
+   22,
+   22,
+   23,
+   33
+  ],
+  "sources": {
+   "online": 92,
+   "masterVsMaster": 2,
+   "master": 6
+  },
+  "issues": []
+ },
+ {
+  "section": "endgame",
+  "key": "eg_underpromo",
+  "n": 50,
+  "min": 1018,
+  "max": 2737,
+  "median": 2078,
+  "tiers": [
+   12,
+   10,
+   12,
+   16
+  ],
+  "sources": {
+   "online": 43,
+   "masterVsMaster": 1,
+   "master": 6
+  },
+  "issues": []
+ },
+ {
+  "section": "endgame",
+  "key": "eg_advpawn",
+  "n": 100,
+  "min": 1017,
+  "max": 2786,
+  "median": 1716,
+  "tiers": [
+   22,
+   22,
+   23,
+   33
+  ],
+  "sources": {
+   "online": 90,
+   "master": 8,
+   "masterVsMaster": 1,
+   "superGM": 1
+  },
+  "issues": []
+ },
+ {
+  "section": "endgame",
+  "key": "eg_draw",
+  "n": 100,
+  "min": 1011,
+  "max": 2529,
+  "median": 1567,
+  "tiers": [
+   26,
+   26,
+   25,
+   23
+  ],
+  "sources": {
+   "online": 98,
+   "masterVsMaster": 1,
+   "master": 1
+  },
+  "issues": []
+ },
+ {
+  "section": "endgame",
+  "key": "eg_mate",
+  "n": 100,
+  "min": 1017,
+  "max": 2727,
+  "median": 1280,
+  "tiers": [
+   23,
+   23,
+   23,
+   31
+  ],
+  "sources": {
+   "master": 9,
+   "online": 91
+  },
+  "issues": []
+ },
+ {
+  "section": "endgame",
+  "key": "eg_quiet",
+  "n": 100,
+  "min": 1019,
+  "max": 2788,
+  "median": 2082,
+  "tiers": [
+   22,
+   22,
+   23,
+   33
+  ],
+  "sources": {
+   "online": 92,
+   "master": 7,
+   "masterVsMaster": 1
+  },
+  "issues": []
+ },
+ {
+  "section": "endgame",
+  "key": "eg_defence",
+  "n": 100,
+  "min": 1018,
+  "max": 2783,
+  "median": 2016,
+  "tiers": [
+   22,
+   22,
+   23,
+   33
+  ],
+  "sources": {
+   "online": 93,
+   "master": 5,
+   "masterVsMaster": 2
+  },
+  "issues": []
+ }
+]

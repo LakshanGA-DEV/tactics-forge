@@ -1,0 +1,15 @@
+{
+  "name": "tactics-forge",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Chess tactics trainer: rated puzzles by theme, middlegame combinations and endgame tactics.",
+  "license": "MIT",
+  "scripts": {
+    "offline": "python3 offline/build_offline.py"
+  },
+  "devDependencies": {
+    "chess.js": "1.0.0",
+    "chessground": "9.1.1",
+    "esbuild": "0.24.0"
+  }
+}

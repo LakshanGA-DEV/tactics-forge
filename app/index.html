@@ -1,0 +1,762 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tactics Forge</title>
+<meta name="claude:search" content="A chess tactics trainer with three tracks: tactics by motif, middlegame combinations from real games, and endgame tactics. Players solve rated puzzles level by level with hints, unlimited attempts, points and a coach that finds weak themes. Bright cobalt, coral and sunflower design with a large interactive chessboard, similar to a puzzle trainer on a chess site.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&family=Archivo+Black&display=swap">
+<link rel="stylesheet" href="cg.css">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1220);--ink:light-dark(#12163a,#eef0ff);--soft:light-dark(#5a5f86,#a7acd6);--line:light-dark(#e3e6f5,#262b48);--card:light-dark(#f4f6ff,#171b31);--cobalt:#2d5bff;--coral:#ff4f64;--sun:#ffc83d;--mint:#14c38e;--onsun:#12163a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip;padding-bottom:76px}
+h1,h2,h3{font-family:"Archivo Black",Archivo,sans-serif;line-height:1.05;margin:0;font-weight:400}
+button{font:inherit;cursor:pointer;border:0;border-radius:14px;min-height:44px;padding:0 16px;font-weight:800}
+button:focus-visible,a:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+a{color:inherit}
+.wrap{max-width:1240px;margin:0 auto;padding:0 16px}
+.muted{color:var(--soft)}
+.chip{display:inline-flex;align-items:center;gap:4px;border-radius:999px;padding:2px 10px;font-size:13px;font-weight:800;white-space:nowrap}
+.t0{background:#d8f6ea;color:#06603f}.t1{background:#dfe7ff;color:#1b3fc4}.t2{background:#ffe9c2;color:#7a4b00}.t3{background:#ffdbe0;color:#a3122a}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header.top{background:var(--cobalt);color:#fff}
+header.top .wrap{display:flex;align-items:center;gap:12px;min-height:64px}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none;color:#fff}
+.logo b{font-family:"Archivo Black";font-size:22px;letter-spacing:-.5px}
+.logo svg{width:34px;height:34px}
+.stats{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.stat{background:rgba(255,255,255,.16);border-radius:12px;padding:4px 10px;font-weight:800;font-size:14px;white-space:nowrap}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:50;background:var(--bg);border-top:1px solid var(--line);display:flex;justify-content:center;gap:4px;padding:6px 8px calc(6px + env(safe-area-inset-bottom))}
+nav.tabs a{flex:1;max-width:200px;text-align:center;text-decoration:none;font-weight:800;padding:10px 6px;border-radius:12px;color:var(--soft)}
+nav.tabs a[aria-current=page]{background:var(--ink);color:var(--bg)}
+@media(max-width:480px){.logo b{font-size:18px}.logo svg{width:28px;height:28px}.stat{font-size:12px;padding:3px 8px}#sSt{display:none}}
+</style>
+<header class="top"><div class="wrap">
+<a class="logo" href="#home" aria-label="Tactics Forge home">
+<svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="10" fill="#ffc83d"/><path d="M14 31h12l-1.5-4h-9zM16.5 26h7l-1-7 3-3-3-5h-5l-3 5 3 3z" fill="#12163a"/><circle cx="20" cy="9" r="2.4" fill="#ff4f64"/></svg>
+<b>Tactics Forge</b></a>
+<div class="stats"><span class="stat" id="sXp">0 pts</span><span class="stat" id="sRt">Rating 1200</span><span class="stat" id="sSt">Streak 0</span></div>
+</div></header>
+<nav class="tabs" aria-label="Main"><a href="#home" data-tab="home">Train</a><a href="#coach" data-tab="coach">Coach</a><a href="#progress" data-tab="progress">Progress</a></nav>
+
+<style>
+#loading{padding:48px 0}
+.bar{height:10px;border-radius:99px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--cobalt);border-radius:99px;width:0}
+</style>
+<main id="app">
+<section id="loading" class="wrap"><h2>Setting up the board…</h2><p class="muted" id="loadMsg">Loading puzzles</p><div class="bar"><i id="loadBar"></i></div></section>
+</main>
+
+<style>
+.hero{background:var(--cobalt);color:#fff;padding:20px 0 36px}
+.hero h1{font-size:clamp(32px,6vw,52px);max-width:16ch}
+.hero p{max-width:60ch;opacity:.92;margin:10px 0 0}
+.tracks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:-22px}
+@media(max-width:820px){.tracks{grid-template-columns:minmax(0,1fr)}}
+.track{display:block;text-decoration:none;color:inherit;border-radius:22px;padding:20px;min-height:190px;position:relative;overflow:hidden}
+.track h2{font-size:clamp(26px,4vw,34px)}
+.track p{margin:8px 0 14px;max-width:34ch}
+.track .meta{display:flex;gap:8px;flex-wrap:wrap;font-weight:800;font-size:14px}
+.track .meta span{background:rgba(255,255,255,.28);border-radius:10px;padding:3px 9px}
+.track svg{position:absolute;right:-10px;bottom:-14px;width:120px;height:120px;opacity:.9}
+.track.tactics{background:var(--coral);color:#fff}
+.track.middlegame{background:#1a2a8c;color:#fff}
+.track.endgame{background:var(--sun);color:var(--onsun)}
+.track.endgame .meta span{background:rgba(18,22,58,.12)}
+.track .pbar{height:8px;border-radius:9px;background:rgba(255,255,255,.3);margin-top:12px;overflow:hidden}
+.track.endgame .pbar{background:rgba(18,22,58,.14)}
+.track .pbar i{display:block;height:100%;background:currentColor;width:0}
+.homeRow{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:18px 0 28px}
+@media(max-width:820px){.homeRow{grid-template-columns:minmax(0,1fr)}}
+.panel{background:var(--card);border-radius:20px;padding:18px}
+.panel h3{font-size:22px;margin-bottom:8px}
+.go{background:var(--ink);color:var(--bg)}
+.go.alt{background:var(--sun);color:var(--onsun)}
+.go.ghost{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 2px var(--line)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+</style>
+
+<style>
+.vhead{padding:18px 0 14px}
+.crumb{display:flex;gap:6px;flex-wrap:wrap;font-size:14px;font-weight:600;margin-bottom:8px}
+.crumb a{color:var(--soft)}
+.vhead h1{font-size:clamp(30px,5vw,46px)}
+.vhead.tactics{background:var(--coral);color:#fff}.vhead.middlegame{background:#1a2a8c;color:#fff}.vhead.endgame{background:var(--sun);color:var(--onsun)}
+.vhead.tactics .crumb a,.vhead.middlegame .crumb a{color:rgba(255,255,255,.85)}
+.vhead.endgame .crumb a{color:rgba(18,22,58,.75)}
+.filters{display:flex;gap:6px;flex-wrap:wrap;margin:14px 0}
+.filters button{background:var(--card);color:var(--ink);font-size:14px}
+.filters button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.cats{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px;padding-bottom:24px}
+.cat{display:flex;flex-direction:column;gap:6px;text-align:left;background:var(--card);color:var(--ink);border-radius:18px;padding:16px;min-height:150px;font-weight:400}
+.cat:hover{box-shadow:inset 0 0 0 2px var(--cobalt)}
+.cat h3{font-size:20px}
+.cat p{margin:0;font-size:14px;color:var(--soft)}
+.cat .foot{margin-top:auto;display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:13px;font-weight:800}
+.stars{color:#e8a200;letter-spacing:1px;font-size:15px}
+.cat .bar{height:7px;flex:1 1 100%}
+.cat .bar i{background:var(--mint)}
+.weak{color:var(--coral)}
+</style>
+
+<style>
+.levels{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;padding:16px 0 10px}
+.lvl{background:var(--card);color:var(--ink);border-radius:18px;padding:14px;text-align:left;min-height:118px;display:flex;flex-direction:column;gap:4px;font-weight:400}
+.lvl b{font-family:"Archivo Black";font-size:22px;font-weight:400}
+.lvl small{font-size:13px;color:var(--soft);font-weight:600}
+.lvl[aria-current=true]{box-shadow:inset 0 0 0 3px var(--cobalt)}
+.lvl.done{background:#d8f6ea;color:#06603f}.lvl.done small{color:#0a7a51}
+.lvl:disabled{opacity:.45;cursor:not-allowed}
+.plist{display:flex;flex-wrap:wrap;gap:8px;padding:6px 0 26px}
+.pdot{min-width:84px;background:var(--card);color:var(--ink);border-radius:12px;padding:6px 10px;font-weight:800;font-size:14px}
+.pdot.o3{background:var(--mint);color:#fff}.pdot.o2{background:#8fe3c4;color:#05452d}.pdot.o1{background:var(--sun);color:var(--onsun)}.pdot.o0{background:#ffc2cb;color:#8a0f22}
+</style>
+
+<style>
+.play{display:grid;grid-template-columns:minmax(0,600px) minmax(0,1fr);gap:20px;padding:16px 0 28px;align-items:start}
+@media(max-width:900px){.play{grid-template-columns:minmax(0,1fr);gap:12px;padding-top:10px}}
+.boardBox{width:100%;max-width:600px;margin:0 auto}
+.boardBox .cg-wrap{width:100%;aspect-ratio:1;border-radius:10px;overflow:hidden}
+.side{display:flex;flex-direction:column;gap:12px}
+.turn{display:flex;align-items:center;gap:10px;border-radius:16px;padding:14px;font-weight:800;font-size:18px;background:var(--card)}
+.turn i{width:22px;height:22px;border-radius:50%;flex:none;box-shadow:inset 0 0 0 2px var(--soft)}
+.turn.ok{background:#d8f6ea;color:#06603f}.turn.bad{background:#ffdbe0;color:#a3122a}.turn.win{background:var(--mint);color:#fff}
+.pinfo{display:flex;gap:6px;flex-wrap:wrap;font-size:14px}
+.btns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.btns .hint{background:var(--sun);color:var(--onsun)}
+.btns .sol{background:var(--card);color:var(--ink)}
+.btns .next{background:var(--cobalt);color:#fff;grid-column:1/-1}
+.line{font-weight:600;background:var(--card);border-radius:14px;padding:12px}
+.line b{font-family:"Archivo Black";font-weight:400}
+.result{border-radius:18px;padding:16px;background:var(--ink);color:var(--bg)}
+.result h3{font-size:24px}
+.result .big{font-family:"Archivo Black";font-size:40px;color:var(--sun)}
+.rushbar{display:flex;justify-content:space-between;align-items:center;gap:8px;background:var(--coral);color:#fff;border-radius:16px;padding:10px 16px;font-family:"Archivo Black",Archivo,sans-serif;font-size:20px}
+.rushbar b{font-weight:400}
+.rushpick{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 14px}
+.rushpick button{background:var(--card);color:var(--ink)}
+.rushpick button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.promo{position:fixed;inset:0;background:rgba(10,12,30,.55);display:grid;place-items:center;z-index:80}
+.promo div{background:var(--bg);border-radius:20px;padding:16px;display:flex;gap:8px}
+.promo button{width:64px;height:64px;background:var(--card);padding:0;background-size:80%;background-repeat:no-repeat;background-position:center}
+</style>
+
+<style>
+.coach{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;padding:16px 0 28px}
+@media(max-width:900px){.coach{grid-template-columns:minmax(0,1fr)}}
+.wrow{display:grid;grid-template-columns:minmax(0,10em) minmax(0,1fr) 4.5em;gap:8px;align-items:center;font-size:14px;padding:6px 0;border-bottom:1px solid var(--line)}
+.wrow .bar{height:12px}
+.wrow .bar i{background:var(--coral)}
+.wrow.good .bar i{background:var(--mint)}
+.wrow button{grid-column:1/-1;justify-self:start;min-height:36px;font-size:13px;background:var(--card);color:var(--ink);box-shadow:inset 0 0 0 2px var(--line)}
+.chat{display:flex;flex-direction:column;background:var(--card);border-radius:20px;min-height:460px;max-height:75vh}
+.msgs{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:10px}
+.msg{max-width:88%;padding:10px 14px;border-radius:16px;white-space:pre-wrap;overflow-wrap:anywhere}
+.msg.u{align-self:flex-end;background:var(--cobalt);color:#fff;border-bottom-right-radius:4px}
+.msg.a{align-self:flex-start;background:var(--bg);border-bottom-left-radius:4px}
+.chatForm{display:flex;gap:8px;padding:10px;border-top:1px solid var(--line)}
+.chatForm input{flex:1;font:inherit;font-size:16px;border-radius:12px;border:2px solid var(--line);padding:10px 12px;background:var(--bg);color:var(--ink)}
+.chatForm button{background:var(--cobalt);color:#fff}
+.sugs{display:flex;gap:6px;flex-wrap:wrap;padding:0 14px 10px}
+.sugs button{min-height:36px;font-size:13px;background:var(--bg);color:var(--ink);box-shadow:inset 0 0 0 2px var(--line)}
+.note{font-size:13px;color:var(--soft)}
+</style>
+
+<style>
+.prog{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;padding:16px 0}
+@media(max-width:820px){.prog{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.kpi{background:var(--card);border-radius:18px;padding:14px}
+.kpi b{display:block;font-family:"Archivo Black";font-size:34px;font-weight:400;line-height:1.1}
+.kpi span{font-size:14px;color:var(--soft);font-weight:600}
+.tierRow{display:grid;grid-template-columns:6em minmax(0,1fr) 9.5em;gap:10px;align-items:center;padding:6px 0;font-size:14px;font-weight:600}
+.hist{display:flex;flex-direction:column;gap:4px;font-size:14px}
+.hist div{display:flex;justify-content:space-between;gap:8px;border-bottom:1px solid var(--line);padding:6px 0}
+.dlg{position:fixed;inset:0;background:rgba(10,12,30,.55);display:grid;place-items:center;z-index:90;padding:16px}
+.dlg>div{background:var(--bg);border-radius:20px;padding:20px;max-width:420px}
+</style>
+
+<script type="module">
+import { Chess } from './chess.js';
+import { Chessground } from './chessground.js';
+{
+const $ = (s, r = document) => r.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const app = $('#app');
+const SECTIONS = {
+  tactics: { name: 'Tactics', blurb: 'Every motif and mating pattern, from forks to Anastasia’s mate.', icon: 'M20 6l4 8 9 1-7 6 2 9-8-5-8 5 2-9-7-6 9-1z' },
+  middlegame: { name: 'Middlegame combinations', blurb: 'Combinations from real games, titled and super-GM games first.', icon: 'M8 30h24M12 30l2-12h12l2 12M16 18l-2-8 6 4 6-4-2 8' },
+  endgame: { name: 'Endgame tactics', blurb: 'Pawn, rook, minor-piece and queen endings, races and saves.', icon: 'M14 30h12M16 30l1-10h6l1 10M20 8v12M16 12h8' }
+};
+const TIERS = [['Easy', 1000, 1399], ['Medium', 1400, 1799], ['Hard', 1800, 2199], ['Expert', 2200, 2800]];
+const tierOf = r => r < 1400 ? 0 : r < 1800 ? 1 : r < 2200 ? 2 : 3;
+const starsOf = r => { const s = Math.round(Math.max(1, Math.min(5, 1 + (r - 1000) / 450))); return '★'.repeat(s) + '☆'.repeat(5 - s); };
+const tierChip = r => `<span class="chip t${tierOf(r)}">${TIERS[tierOf(r)][0]}</span>`;
+
+/* ---------- progress store ---------- */
+const KEY = 'tforge.v1';
+const blank = () => ({ v: 1, rec: {}, xp: 0, streak: 0, best: 0, rating: 1200, cr: {}, hist: [], openAll: false, rev: {}, mastered: 0, rushBest: {}, sound: true });
+let S = blank();
+try { const raw = localStorage.getItem(KEY); if (raw) S = Object.assign(blank(), JSON.parse(raw)); } catch (e) {}
+let db = null, uid = null, dirty = new Set(), syncTimer = null;
+function save(catKey) {
+  try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {}
+  if (catKey) dirty.add(catKey);
+  dirty.add('meta');
+  clearTimeout(syncTimer); syncTimer = setTimeout(pushSync, 1500);
+}
+async function pushSync() {
+  if (!db || !uid) return;
+  const keys = [...dirty]; dirty.clear();
+  for (const k of keys) {
+    try {
+      if (k === 'meta') await db.doc(`data/users/${uid}/meta`).set({ xp: S.xp, streak: S.streak, best: S.best, rating: S.rating, cr: S.cr, hist: S.hist.slice(-60), openAll: S.openAll, rev: S.rev, mastered: S.mastered, rushBest: S.rushBest, sound: S.sound, at: Date.now() });
+      else { const c = CAT[k]; if (!c) continue; const recs = {}; for (const id of c.ids) if (S.rec[id]) recs[id] = S.rec[id]; await db.doc(`data/users/${uid}/c_${k}`).set({ recs, at: Date.now() }); }
+    } catch (e) { dirty.add(k); }
+  }
+}
+async function pullSync() {
+  try {
+    const user = await use('user'); db = await use('db');
+    if (!user || !db) return;
+    uid = await user.id(); if (!uid) return;
+    const snap = await db.collection(`data/users/${uid}`).get();
+    if (snap.metadata && snap.metadata.fromCache) return;
+    let changed = false;
+    for (const d of snap.docs) {
+      const v = d.data();
+      if (d.id === 'meta') {
+        if ((v.xp || 0) > S.xp) { Object.assign(S, { xp: v.xp, streak: v.streak, best: v.best, rating: v.rating, cr: { ...v.cr }, hist: [...(v.hist || [])], openAll: !!v.openAll, rev: { ...(v.rev || {}) }, mastered: v.mastered || 0, rushBest: { ...(v.rushBest || {}) }, sound: v.sound !== false }); changed = true; }
+      } else if (v.recs) {
+        for (const [id, r] of Object.entries(v.recs)) if (!S.rec[id] || (r.w || 0) > (S.rec[id].w || 0)) { S.rec[id] = { ...r }; changed = true; }
+      }
+    }
+    if (changed) { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} route(); }
+    for (const c of CATS) if (c.ids.some(id => S.rec[id])) dirty.add(c.key);
+    dirty.add('meta'); pushSync();
+  } catch (e) {}
+}
+
+/* ---------- data ---------- */
+let DATA, CATS = [], CAT = {}, P = {};
+async function loadData() {
+  const inline = document.getElementById('pzdata');
+  if (inline) { DATA = JSON.parse(inline.textContent); return afterData(); }
+  const res = await fetch('puzzles.json');
+  if (!res.ok) throw new Error('puzzles.json ' + res.status);
+  const reader = res.body.getReader(); const parts = []; let got = 0;
+  for (;;) { const { done, value } = await reader.read(); if (done) break; parts.push(value); got += value.length; $('#loadMsg').textContent = `Loading puzzles — ${(got / 1024).toFixed(0)} KB`; $('#loadBar').style.width = Math.min(95, got / 12000) + '%'; }
+  const buf = new Uint8Array(got); let o = 0; for (const p of parts) { buf.set(p, o); o += p.length; }
+  DATA = JSON.parse(new TextDecoder().decode(buf));
+  afterData();
+}
+function afterData() {
+  P = DATA.p;
+  CATS = DATA.cats.filter(c => c.ids.length).map((c, i) => ({ ...c, idx: i }));
+  CATS.forEach(c => { CAT[c.key] = c; c.levels = makeLevels(c.ids); c.med = c.ids.length ? P[c.ids[Math.floor(c.ids.length / 2)]][2] : 0; });
+}
+function makeLevels(ids) {
+  const n = ids.length, per = n >= 100 ? 10 : n >= 50 ? 5 : Math.max(3, Math.ceil(n / 10));
+  const out = []; for (let i = 0; i < n; i += per) out.push(ids.slice(i, i + per)); return out;
+}
+const pz = id => { const a = P[id]; return { id, fen: a[0], moves: a[1].split(' '), rating: a[2], themes: a[3].split(' '), game: a[4], src: a[5], name: a[6] || '', alts: a[7] || {} }; };
+const catStats = c => { let done = 0, clean = 0; for (const id of c.ids) { const r = S.rec[id]; if (r) { done++; if (r.o === 3) clean++; } } return { done, clean, total: c.ids.length }; };
+const levelDone = lv => lv.filter(id => S.rec[id] && S.rec[id].o > 0).length;
+const levelOpen = (c, i) => S.openAll || i === 0 || levelDone(c.levels[i - 1]) >= Math.ceil(c.levels[i - 1].length * 0.6);
+
+/* ---------- header / nav ---------- */
+function paintHeader() {
+  $('#sXp').textContent = `${S.xp.toLocaleString()} pts`;
+  $('#sRt').textContent = `Rating ${Math.round(S.rating)}`;
+  $('#sSt').textContent = `Streak ${S.streak}`;
+}
+function setTab(t) { document.querySelectorAll('nav.tabs a').forEach(a => { if (a.dataset.tab === t) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); }); }
+const use = n => { try { return window.claude && window.claude.use ? window.claude.use(n) : Promise.resolve(null); } catch (e) { return Promise.resolve(null); } };
+
+/* ---------- views ---------- */
+function vHome() {
+  setTab('home');
+  const tracks = Object.entries(SECTIONS).map(([k, s]) => {
+    const cs = CATS.filter(c => c.section === k); let d = 0, t = 0; cs.forEach(c => { const st = catStats(c); d += st.done; t += st.total; });
+    return `<a class="track ${k}" href="#${k}"><h2>${esc(s.name)}</h2><p>${esc(s.blurb)}</p><div class="meta"><span>${cs.length} themes</span><span>${t.toLocaleString()} puzzles</span><span>${d} solved</span></div><div class="pbar"><i style="width:${t ? d / t * 100 : 0}%"></i></div><svg viewBox="0 0 40 40" aria-hidden="true"><path d="${s.icon}" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" opacity=".55"/></svg></a>`;
+  }).join('');
+  const weak = weakness().filter(w => w.n >= 3).slice(0, 3);
+  const cont = lastPlayed();
+  app.innerHTML = `<section class="hero"><div class="wrap"><h1>Sharpen your tactics, one rated level at a time.</h1><p>${CATS.length} themes, ${Object.keys(P).length.toLocaleString()} puzzles rated 1000 to 2800, all from real games in the Lichess database.</p></div></section>
+  <div class="wrap"><div class="tracks">${tracks}</div>
+  <div class="homeRow">
+   <div class="panel"><h3>Pick up where you left off</h3>${cont ? `<p class="muted">${esc(cont.c.name)} · Level ${cont.l + 1}</p><a class="go" style="display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:14px;text-decoration:none" href="#lvl-${cont.c.idx}-${cont.l}">Continue</a>` : `<p class="muted">Start with any track above. Levels go from standard to hard, and you have unlimited attempts on every puzzle.</p><a class="go" style="display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:14px;text-decoration:none" href="#tactics">Start with tactics</a>`}</div>
+   <div class="panel"><h3>Your weakest themes</h3>${weak.length ? weak.map(w => `<p style="margin:4px 0"><b>${esc(w.c.name)}</b> <span class="muted">— theme rating ${w.r}, ${w.clean}% clean</span></p>`).join('') + `<div class="row" style="margin-top:8px"><a class="go alt" style="display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:14px;text-decoration:none" href="#drill">Drill my weaknesses</a><a href="#coach">Ask the coach</a></div>` : `<p class="muted">Solve at least 3 puzzles in a theme and the coach will rank your weak spots here.</p>`}</div>
+  </div>
+  <div class="homeRow" style="margin-top:-10px">
+   <div class="panel"><h3>Mistake review</h3><p class="muted">Puzzles you missed or needed help with come back after 1, 3 and 7 days until you solve them clean.</p><p><b>${dueList().length} due now</b> <span class="muted">· ${Object.keys(S.rev).length} in review · ${S.mastered || 0} mastered</span></p>${dueList().length ? `<a class="go" style="display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:14px;text-decoration:none" href="#review">Start review</a>` : ''}</div>
+   <div class="panel"><h3>Puzzle Rush</h3><p class="muted">3 or 5 minutes on the clock. Puzzles get harder as you go, and three misses end the run.</p><p><b>Best: ${Math.max(0, ...Object.values(S.rushBest))}</b></p><a class="go alt" style="display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:14px;text-decoration:none" href="#rush">Play Puzzle Rush</a></div>
+  </div></div>`;
+}
+function lastPlayed() {
+  const h = S.hist[S.hist.length - 1]; if (!h) return null; const c = CAT[h.c]; if (!c) return null;
+  const l = c.levels.findIndex(lv => lv.includes(h.id)); return { c, l: Math.max(0, l) };
+}
+let filt = 'all';
+function vSection(sec) {
+  setTab('home');
+  const s = SECTIONS[sec]; let cs = CATS.filter(c => c.section === sec);
+  const w = Object.fromEntries(weakness().map(x => [x.c.key, x]));
+  if (filt === 'weak') cs = cs.filter(c => w[c.key] && w[c.key].n >= 3).sort((a, b) => w[a.key].r - w[b.key].r);
+  else if (filt !== 'all') cs = cs.filter(c => tierOf(c.median || c.med) === +filt);
+  const fb = [['all', 'All'], ['0', 'Easy'], ['1', 'Medium'], ['2', 'Hard'], ['3', 'Expert'], ['weak', 'My weak spots']].map(([k, n]) => `<button data-f="${k}" aria-pressed="${filt === k}">${n}</button>`).join('');
+  app.innerHTML = `<section class="vhead ${sec}"><div class="wrap"><div class="crumb"><a href="#home">Train</a><span>/</span></div><h1>${esc(s.name)}</h1><p style="margin:6px 0 0">${esc(s.blurb)}</p></div></section>
+  <div class="wrap"><div class="filters" role="group" aria-label="Filter by difficulty">${fb}</div>
+  <p class="note">Theme difficulty is the median rating of all qualifying Lichess puzzles with that theme (Easy 1000–1399, Medium 1400–1799, Hard 1800–2199, Expert 2200+).</p>
+  <div class="cats">${cs.map(c => { const st = catStats(c); const m = c.median || c.med; const ww = w[c.key];
+    return `<button class="cat" data-go="#cat-${c.idx}"><h3>${esc(c.name)}</h3><p>${esc(c.blurb)}</p><div class="foot">${tierChip(m)}<span class="stars" aria-label="difficulty">${starsOf(m)}</span><span>~${m}</span><span class="muted">${st.total} puzzles</span>${ww && ww.n >= 3 ? `<span class="${ww.r < S.rating - 50 ? 'weak' : ''}">You: ${ww.r}</span>` : ''}<div class="bar"><i style="width:${st.done / st.total * 100}%"></i></div><span class="muted">${st.done}/${st.total} solved · ${st.clean} clean</span></div></button>`; }).join('') || '<p class="muted">Nothing here yet for this filter.</p>'}</div></div>`;
+  app.querySelectorAll('[data-f]').forEach(b => b.onclick = () => { filt = b.dataset.f; vSection(sec); });
+  app.querySelectorAll('[data-go]').forEach(b => b.onclick = () => location.hash = b.dataset.go);
+}
+function vCat(ci, li) {
+  setTab('home');
+  const c = CATS[ci]; if (!c) return vHome();
+  const s = SECTIONS[c.section]; const st = catStats(c);
+  let cur = li ?? c.levels.findIndex((lv, i) => levelOpen(c, i) && levelDone(lv) < lv.length); if (cur < 0) cur = 0;
+  const lv = c.levels.map((l, i) => { const open = levelOpen(c, i), d = levelDone(l);
+    return `<button class="lvl ${d === l.length ? 'done' : ''}" data-l="${i}" aria-current="${i === cur}" ${open ? '' : 'disabled'}><b>Level ${i + 1}</b><small>${P[l[0]][2]}–${P[l[l.length - 1]][2]}</small><small>${d}/${l.length} solved${open ? '' : ' · locked'}</small>${tierChip(P[l[Math.floor(l.length / 2)]][2])}</button>`; }).join('');
+  const L = c.levels[cur];
+  app.innerHTML = `<section class="vhead ${c.section}"><div class="wrap"><div class="crumb"><a href="#home">Train</a><span>/</span><a href="#${c.section}">${esc(s.name)}</a><span>/</span></div><h1>${esc(c.name)}</h1><p style="margin:6px 0 0">${esc(c.blurb)}</p><div class="row" style="margin-top:10px">${tierChip(c.median || c.med)}<span class="stars">${starsOf(c.median || c.med)}</span><b>Theme rating ~${c.median || c.med}</b><span>· ${st.done}/${st.total} solved</span></div></div></section>
+  <div class="wrap"><div class="levels">${lv}</div>
+  <p class="note">A level unlocks when you solve 60% of the one before it. ${S.openAll ? 'All levels are open (change this in Progress).' : 'You can open every level in Progress.'}</p>
+  <h3 style="margin-top:14px">Level ${cur + 1} puzzles</h3>
+  <div class="plist">${L.map((id, k) => { const r = S.rec[id]; return `<button class="pdot ${r ? 'o' + r.o : ''}" data-p="${id}">#${k + 1} · ${P[id][2]}</button>`; }).join('')}</div>
+  <div class="row" style="padding-bottom:28px"><button class="go" id="startLvl">${levelDone(L) ? 'Continue level' : 'Start level'} ${cur + 1}</button></div></div>`;
+  app.querySelectorAll('[data-l]').forEach(b => b.onclick = () => location.hash = `#lvl-${ci}-${b.dataset.l}`);
+  app.querySelectorAll('[data-p]').forEach(b => b.onclick = () => location.hash = `#p-${ci}-${b.dataset.p}`);
+  $('#startLvl').onclick = () => { const nx = L.find(id => !S.rec[id]) || L[0]; location.hash = `#p-${ci}-${nx}`; };
+}
+
+/* ---------- sounds ---------- */
+let AC = null;
+document.addEventListener('pointerdown', () => { try { if (!AC) AC = new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === 'suspended') AC.resume(); } catch (e) {} }, { capture: true });
+function snd(kind) {
+  if (!S.sound || !AC || AC.state !== 'running') return;
+  try {
+    const t = AC.currentTime, o = AC.createOscillator(), g = AC.createGain();
+    const f = { move: [520, .07], cap: [330, .1], bad: [150, .2], win: [660, .3] }[kind];
+    o.type = kind === 'bad' ? 'sawtooth' : 'triangle'; o.frequency.setValueAtTime(f[0], t);
+    if (kind === 'win') o.frequency.exponentialRampToValueAtTime(1320, t + .25);
+    g.gain.setValueAtTime(kind === 'bad' ? .08 : .16, t); g.gain.exponentialRampToValueAtTime(.001, t + f[1]);
+    o.connect(g); g.connect(AC.destination); o.start(t); o.stop(t + f[1] + .02);
+  } catch (e) {}
+}
+
+/* ---------- mistake review (spaced repetition: 1, 3, 7 days) ---------- */
+const DAY = 864e5, GAPS = [1, 3, 7];
+const dueList = () => Object.entries(S.rev).filter(([id, r]) => P[id] && CAT[r.c] && r.d <= Date.now()).sort((a, b) => a[1].d - b[1].d);
+function addReview(id, catKey) { if (!S.rev[id]) S.rev[id] = { d: Date.now() + DAY, s: 0, c: catKey }; }
+function reviewResult(id, catKey, o) {
+  const r = S.rev[id] || { s: 0, c: catKey };
+  if (o === 3) { const st = r.s + 1; if (st >= GAPS.length) { delete S.rev[id]; S.mastered = (S.mastered || 0) + 1; return 'Mastered — this one won\u2019t come back.'; } S.rev[id] = { d: Date.now() + GAPS[st] * DAY, s: st, c: r.c }; return `Clean! Next review in ${GAPS[st]} days.`; }
+  S.rev[id] = { d: Date.now() + DAY, s: 0, c: r.c }; return 'Not clean yet \u2014 it comes back tomorrow.';
+}
+let RUN = null;
+const RUNNAME = { drill: 'Weakness drill', review: 'Mistake review', rush: 'Puzzle Rush' };
+function startReview() { const q = dueList().map(([id, r]) => ({ id, ci: CAT[r.c].idx })); if (!q.length) { location.hash = '#home'; return; } RUN = { kind: 'review', q, i: 0 }; location.hash = '#run-0'; }
+
+/* ---------- puzzle player ---------- */
+let G = null; // current game state
+const PIECE = { p: 'pawn', n: 'knight', b: 'bishop', r: 'rook', q: 'queen', k: 'king' };
+function dests(chess) { const m = new Map(); for (const mv of chess.moves({ verbose: true })) { if (!m.has(mv.from)) m.set(mv.from, []); m.get(mv.from).push(mv.to); } return m; }
+const colorName = c => c === 'w' ? 'white' : 'black';
+function sanLine(p) { const ch = new Chess(p.fen); return p.moves.map(u => { const m = ch.move({ from: u.slice(0, 2), to: u.slice(2, 4), promotion: u[4] }); return m.san; }); }
+
+function vPuzzle(ci, pid, run) {
+  setTab('home');
+  const c = CATS[ci]; if (!c || !P[pid]) return vHome();
+  const p = pz(pid);
+  const lvIdx = c.levels.findIndex(l => l.includes(pid)), lv = c.levels[lvIdx], k = lv.indexOf(pid);
+  const solver = new Chess(p.fen).turn() === 'w' ? 'b' : 'w';
+  const crumb = run ? `<a href="#home">Train</a><span>/</span><span>${RUNNAME[run.kind]}${run.kind === 'rush' ? '' : ` ${run.i + 1}/${run.q.length}`}</span>` : `<a href="#home">Train</a><span>/</span><a href="#${c.section}">${esc(SECTIONS[c.section].name)}</a><span>/</span><a href="#lvl-${ci}-${lvIdx}">${esc(c.name)} · Level ${lvIdx + 1}</a>`;
+  app.innerHTML = `<div class="wrap"><div class="crumb" style="padding-top:12px">${crumb}</div>
+  <div class="play"><div class="boardBox"><div id="board"></div></div>
+  <div class="side">
+   <div class="pinfo">${tierChip(p.rating)}<span class="chip t1">Rating ${p.src === 'classic' ? '~' + p.rating + ' est.' : p.rating}</span><span class="chip" style="background:var(--card)">${esc(c.name)}</span><span class="chip" style="background:var(--card)">${run ? RUNNAME[run.kind] : `Puzzle ${k + 1}/${lv.length}`}</span>${p.src !== 'online' ? `<span class="chip" style="background:#1a2a8c;color:#fff">${p.src === 'classic' ? 'Historic master game' : p.src === 'superGM' ? 'Super-GM game' : 'Titled-player game'}</span>` : ''}</div>${p.name ? `<p style="margin:0;font-weight:800">${esc(p.name)}</p>` : ''}
+   ${run && run.kind === 'rush' ? `<div class="rushbar"><span id="rClock">${rushClock()}</span><span>Score <b id="rScore">${RUSH.score}</b></span><span id="rStrikes">${'\u2716'.repeat(RUSH.strikes)}${'\u25cb'.repeat(3 - RUSH.strikes)}</span></div>` : ''}
+   <div class="turn" id="turn"><i style="background:${solver === 'w' ? '#fff' : '#12163a'}"></i><span id="turnTx">Watch the opponent’s move…</span></div>
+   ${run && run.kind === 'rush' ? `<div class="btns" id="btns"><button class="sol" id="bFlip">Flip board</button><button class="sol" id="bEnd">End run</button></div><p class="note" id="att">One try per puzzle. Three misses end the run.</p>` : `<div class="btns" id="btns"><button class="hint" id="bHint">Hint</button><button class="sol" id="bSol">Show solution</button><button class="sol" id="bRetry">Restart</button><button class="sol" id="bFlip">Flip board</button><button class="sol" id="bCoach" style="grid-column:1/-1">Ask coach</button></div>
+   <p class="note" id="att">Unlimited attempts. Hints lower the points you earn.</p>`}
+   <div id="after"></div>
+  </div></div></div>`;
+  $('#board').dataset.pid = pid;
+  const ch = new Chess(p.fen);
+  const cg = Chessground($('#board'), { fen: p.fen, orientation: colorName(solver), coordinates: true, viewOnly: false, turnColor: colorName(ch.turn()), movable: { free: false, color: undefined, showDests: true }, premovable: { enabled: false }, animation: { enabled: true, duration: 220 }, highlight: { lastMove: true, check: true }, drawable: { enabled: true, visible: true }, draggable: { showGhost: true } });
+  G = { p, c, ci, ch, cg, i: 0, wrong: 0, hint: 0, stepHint: 0, solShown: false, t0: Date.now(), done: false, solver, replay: !!S.rec[pid], run };
+  cg.set({ movable: { events: { after: onUser } } });
+  $('#bFlip').onclick = () => G.cg.toggleOrientation();
+  if (run && run.kind === 'rush') $('#bEnd').onclick = () => endRush('You ended the run.');
+  else { $('#bHint').onclick = hint; $('#bSol').onclick = showSolution; $('#bRetry').onclick = () => vPuzzle(ci, pid, run); $('#bCoach').onclick = () => { coachCtx = pid; location.hash = '#coach'; }; }
+  setTimeout(() => playOpp(), run && run.kind === 'rush' ? 350 : 650);
+}
+function applyMove(u) {
+  const { ch, cg } = G;
+  const mv = ch.move({ from: u.slice(0, 2), to: u.slice(2, 4), promotion: u[4] || undefined });
+  cg.set({ fen: ch.fen(), lastMove: [mv.from, mv.to], turnColor: colorName(ch.turn()), check: ch.inCheck() ? colorName(ch.turn()) : false, highlight: { custom: new Map() } });
+  snd(mv.captured ? 'cap' : 'move');
+  return mv;
+}
+function enableUser() {
+  const { ch, cg } = G;
+  cg.set({ turnColor: colorName(ch.turn()), movable: { color: colorName(G.solver), dests: dests(ch) } });
+  setTurn('', `${G.solver === 'w' ? 'White' : 'Black'} to move — find the best move`);
+}
+function playOpp() {
+  if (!G || G.done) return; const u = G.p.moves[G.i];
+  const { cg } = G; cg.set({ movable: { color: undefined, dests: new Map() } });
+  cg.move(u.slice(0, 2), u.slice(2, 4)); applyMove(u); G.i++; G.stepHint = 0;
+  enableUser();
+}
+function setTurn(cls, tx) { const t = $('#turn'); if (!t) return; t.className = 'turn ' + cls; $('#turnTx').textContent = tx; }
+function onUser(orig, dest) {
+  if (!G || G.done) return;
+  const piece = G.ch.get(orig);
+  const promoRank = G.solver === 'w' ? '8' : '1';
+  if (piece && piece.type === 'p' && dest[1] === promoRank) return askPromo(G.solver, pr => judge(orig + dest + pr));
+  judge(orig + dest);
+}
+function askPromo(color, cb) {
+  const d = document.createElement('div'); d.className = 'promo'; const pre = color === 'w' ? 'w' : 'b';
+  d.innerHTML = `<div role="dialog" aria-label="Choose promotion piece">${['q', 'r', 'b', 'n'].map(x => `<button data-x="${x}" aria-label="${PIECE[x]}"><piece class="${colorName(color)} ${PIECE[x]}" style="position:static;display:block;width:100%;height:100%"></piece></button>`).join('')}</div>`;
+  d.querySelector('div').classList.add('cg-wrap');
+  document.body.append(d);
+  d.querySelectorAll('button').forEach(b => b.onclick = () => { d.remove(); cb(b.dataset.x); });
+  d.querySelector('button').focus();
+}
+function judge(u) {
+  const exp = G.p.moves[G.i];
+  const test = new Chess(G.ch.fen());
+  let mv; try { mv = test.move({ from: u.slice(0, 2), to: u.slice(2, 4), promotion: u[4] || undefined }); } catch (e) { mv = null; }
+  const alt = mv && !test.isCheckmate() && u !== exp && (G.p.alts[G.i] || []).includes(u);
+  const ok = mv && (u === exp || test.isCheckmate() || alt);
+  if (!ok) {
+    G.wrong++; snd('bad');
+    if (G.run && G.run.kind === 'rush') return rushMiss(u);
+    G.cg.set({ highlight: { custom: new Map([[u.slice(2, 4), 'wrong']]) } });
+    setTurn('bad', mv ? 'Not this one. Try again!' : 'That move isn’t legal here.');
+    $('#att').textContent = `Wrong tries: ${G.wrong}. Unlimited attempts — keep going.`;
+    G.cg.set({ movable: { color: undefined, dests: new Map() } });
+    setTimeout(() => { if (!G) return; G.cg.set({ fen: G.ch.fen(), highlight: { custom: new Map() } }); enableUser(); setTurn('bad', 'Try again — ' + (G.solver === 'w' ? 'White' : 'Black') + ' to move'); }, 650);
+    return;
+  }
+  const played = test.isCheckmate() && u !== exp ? u : exp;
+  applyMove(played); G.i++; G.stepHint = 0;
+  G.cg.set({ highlight: { custom: new Map([[played.slice(2, 4), 'good']]) }, movable: { color: undefined, dests: new Map() } });
+  if (G.i >= G.p.moves.length || G.ch.isCheckmate()) return finish();
+  setTurn('ok', alt ? 'That also wins! The game went on with the move shown — keep going…' : 'Best move! Keep going…');
+  setTimeout(playOpp, 520);
+}
+function hint() {
+  if (!G || G.done || G.i >= G.p.moves.length || G.ch.turn() !== G.solver) return;
+  const u = G.p.moves[G.i]; G.stepHint++; G.hint = Math.max(G.hint, G.stepHint);
+  const pc = G.ch.get(u.slice(0, 2));
+  if (G.stepHint === 1) { G.cg.set({ highlight: { custom: new Map([[u.slice(0, 2), 'hint']]) } }); setTurn('', `Hint: move your ${PIECE[pc.type]}.`); $('#bHint').textContent = 'More help'; }
+  else if (G.stepHint === 2) { G.cg.setAutoShapes([{ orig: u.slice(0, 2), dest: u.slice(2, 4), brush: 'yellow' }]); setTurn('', 'Hint: the arrow shows the move. Play it!'); $('#bHint').textContent = 'Play it for me'; }
+  else { G.cg.setAutoShapes([]); G.solShown = true; G.hint = 3; judge(u); $('#bHint').textContent = 'Hint'; }
+}
+function showSolution() {
+  if (!G || G.done) return; G.solShown = true; G.hint = 3;
+  G.cg.set({ movable: { color: undefined, dests: new Map() } });
+  const step = () => { if (!G || G.done) return; if (G.i >= G.p.moves.length) return finish(); const u = G.p.moves[G.i]; G.cg.move(u.slice(0, 2), u.slice(2, 4)); applyMove(u); G.i++; if (G.i >= G.p.moves.length) return finish(); setTimeout(step, 700); };
+  if (G.ch.turn() !== G.solver) setTimeout(step, 100); else step();
+}
+function outcome() { if (G.solShown || G.hint >= 3) return 0; if (G.hint === 2 || G.wrong >= 3) return 1; if (G.hint === 1 || G.wrong > 0) return 2; return 3; }
+function finish() {
+  G.done = true; G.cg.setAutoShapes([]);
+  G.cg.set({ movable: { color: undefined, dests: new Map() } });
+  if (G.run && G.run.kind === 'rush') return rushSolved();
+  const p = G.p, o = outcome(), t = Date.now() - G.t0;
+  if (o >= 2) snd('win');
+  let pts = 0, dr = 0;
+  const first = !S.rec[p.id];
+  if (first) {
+    const base = 10 + Math.round((p.rating - 1000) / 100);
+    pts = o === 0 ? 0 : Math.max(2, Math.round(base * [0, .4, .7, 1][o]) - 2 * G.wrong);
+    const s = [0, 0, .5, 1][o];
+    dr = eloUpdate('all', p.rating, s); eloUpdate(G.c.key, p.rating, s);
+    S.xp += pts; S.streak = o === 3 ? S.streak + 1 : 0; S.best = Math.max(S.best, S.streak);
+    S.rec[p.id] = { o, a: G.wrong, h: G.hint, t, w: Date.now(), p: pts, c: G.c.key };
+    S.hist.push({ id: p.id, c: G.c.key, o, r: p.rating, w: Date.now() }); if (S.hist.length > 400) S.hist.splice(0, S.hist.length - 400);
+    if (o < 3 && !(G.run && G.run.kind === 'review')) addReview(p.id, G.c.key);
+  }
+  let revNote = '';
+  if (G.run && G.run.kind === 'review') revNote = reviewResult(p.id, G.c.key, o);
+  else if (!first && o < 3 && !S.rev[p.id]) addReview(p.id, G.c.key);
+  save(G.c.key);
+  paintHeader();
+  const labels = ['Solution shown', 'Solved with help', 'Solved', 'Clean solve'];
+  setTurn(o >= 2 ? 'win' : 'ok', o === 3 ? 'Puzzle solved — clean!' : 'Puzzle complete');
+  const san = sanLine(p); const startNo = parseInt(p.fen.split(' ')[5], 10); let n = startNo, blackFirst = p.fen.split(' ')[1] === 'b';
+  const line = san.map((m, i) => { const white = blackFirst ? i % 2 === 1 : i % 2 === 0; let s = ''; if (white) s = `${n}. `; else if (i === 0) s = `${n}… `; if (!white) n++; return s + (i === 0 ? `<span class="muted">${esc(m)}</span>` : `<b>${esc(m)}</b>`); }).join(' ');
+  const nxt = nextPuzzle();
+  $('#after').innerHTML = `<div class="result"><h3>${labels[o]}</h3>${first ? `<div class="big">+${pts}</div><p style="margin:0">points · rating ${dr >= 0 ? '+' : ''}${dr} · ${(t / 1000).toFixed(0)} s · ${G.wrong} wrong ${G.wrong === 1 ? 'try' : 'tries'}</p>` : `<p style="margin:6px 0 0">${revNote ? '' : 'Practice replay — points and rating count only on your first solve.'}</p>`}${revNote ? `<p style="margin:6px 0 0;font-weight:800">${esc(revNote)}</p>` : (first && o < 3 ? '<p style="margin:6px 0 0">Added to your mistake review \u2014 it comes back tomorrow.</p>' : '')}</div>
+   <div class="line">${line}</div>
+   <div class="btns">${nxt ? `<button class="next" id="bNext">${nxt.label}</button>` : ''}<button class="sol" id="bAgain">Try again</button><button class="sol" id="bWhy">Why does this work?</button></div>
+   <p class="note">Themes: ${esc(p.themes.filter(x => !/^(short|long|veryLong|oneMove|crushing|advantage|master|masterVsMaster|superGM|classic)$/.test(x)).join(', '))}. ${p.src === 'classic' ? `From ${esc(p.name)}. Rating is an estimate.` : `<a href="https://lichess.org/${esc(p.game)}" target="_blank" rel="noopener">Open the original game on Lichess</a>`}</p>`;
+  $('#btns').hidden = true;
+  if (nxt) $('#bNext').onclick = () => { location.hash = nxt.hash; };
+  $('#bAgain').onclick = () => vPuzzle(G.ci, p.id, G.run);
+  $('#bWhy').onclick = () => { coachCtx = p.id; coachAsk = 'Explain why the solution to this puzzle works, move by move, and what pattern I should remember.'; location.hash = '#coach'; };
+}
+function nextPuzzle() {
+  if (G.run) { const d = G.run; if (d.i + 1 < d.q.length) return { label: `Next ${d.kind === 'review' ? 'review' : 'drill'} puzzle (${d.i + 2}/${d.q.length})`, hash: `#run-${d.i + 1}` }; return d.kind === 'review' ? { label: 'Review finished \u2014 back home', hash: '#home' } : { label: 'Drill finished \u2014 see coach', hash: '#coach' }; }
+  const c = G.c; const flat = c.ids; const at = flat.indexOf(G.p.id);
+  const lvIdx = c.levels.findIndex(l => l.includes(G.p.id)); const lv = c.levels[lvIdx];
+  const un = lv.find(id => !S.rec[id] && id !== G.p.id);
+  if (un) return { label: 'Next puzzle', hash: `#p-${G.ci}-${un}` };
+  if (lvIdx + 1 < c.levels.length && levelOpen(c, lvIdx + 1)) return { label: `Level ${lvIdx + 1} done — go to level ${lvIdx + 2}`, hash: `#lvl-${G.ci}-${lvIdx + 1}` };
+  if (at + 1 < flat.length && levelOpen(c, lvIdx + 1)) return { label: 'Next puzzle', hash: `#p-${G.ci}-${flat[at + 1]}` };
+  return { label: 'Back to levels', hash: `#lvl-${G.ci}-${lvIdx}` };
+}
+function eloUpdate(key, pr, s) {
+  const cur = key === 'all' ? { r: S.rating, n: S.hist.length } : (S.cr[key] || { r: S.rating, n: 0 });
+  const K = cur.n < 10 ? 60 : cur.n < 30 ? 40 : 24;
+  const E = 1 / (1 + 10 ** ((pr - cur.r) / 400));
+  const d = Math.round(K * (s - E));
+  if (key === 'all') S.rating = Math.max(400, S.rating + d); else S.cr[key] = { r: Math.max(400, cur.r + d), n: cur.n + 1 };
+  return d;
+}
+
+/* ---------- weakness analysis (baseline model) ---------- */
+function weakness() {
+  const out = [];
+  for (const c of CATS) {
+    const recs = c.ids.map(id => S.rec[id]).filter(Boolean);
+    const cr = S.cr[c.key]; if (!recs.length || !cr) continue;
+    const n = recs.length, clean = Math.round(recs.filter(r => r.o === 3).length / n * 100), hints = Math.round(recs.filter(r => r.h > 0).length / n * 100);
+    const wrong = +(recs.reduce((a, r) => a + r.a, 0) / n).toFixed(1), time = Math.round(recs.reduce((a, r) => a + r.t, 0) / n / 1000);
+    out.push({ c, n, r: cr.r, clean, hints, wrong, time, gap: cr.r - (c.median || c.med) });
+  }
+  return out.sort((a, b) => (a.r - b.r) || (a.clean - b.clean));
+}
+function tierStats() { const t = TIERS.map(() => ({ n: 0, clean: 0, solved: 0 })); for (const [id, r] of Object.entries(S.rec)) { if (!P[id]) continue; const x = t[tierOf(P[id][2])]; x.n++; if (r.o === 3) x.clean++; if (r.o > 0) x.solved++; } return t; }
+function startDrill() {
+  const w = weakness().filter(x => x.n >= 3).slice(0, 3); if (!w.length) { location.hash = '#coach'; return; }
+  const q = [];
+  for (const x of w) { const pool = x.c.ids.filter(id => !S.rec[id]).sort((a, b) => Math.abs(P[a][2] - x.r - 50) - Math.abs(P[b][2] - x.r - 50)); pool.slice(0, 4).forEach(id => q.push({ id, ci: x.c.idx })); }
+  if (!q.length) { location.hash = '#coach'; return; }
+  RUN = { kind: 'drill', q, i: 0 }; location.hash = '#run-0';
+}
+
+/* ---------- puzzle rush ---------- */
+let RUSH = null, rushSec = 'all', rushMin = 3;
+const rushClock = () => { if (!RUSH) return ''; const s = Math.ceil(Math.max(0, RUSH.end - Date.now()) / 1000); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
+const rushKey = () => `${rushSec}-${rushMin}`;
+function vRush() {
+  setTab('home');
+  const secs = [['all', 'All tracks'], ['tactics', 'Tactics'], ['middlegame', 'Middlegame'], ['endgame', 'Endgame']];
+  app.innerHTML = `<section class="vhead tactics"><div class="wrap"><div class="crumb"><a href="#home">Train</a><span>/</span></div><h1>Puzzle Rush</h1><p style="margin:6px 0 0">Solve as many as you can before the clock runs out. Puzzles start at 1000 and get harder with every solve. One try each, and three misses end the run.</p></div></section>
+  <div class="wrap" style="padding:16px 16px 28px"><h3>Track</h3><div class="rushpick" id="rs">${secs.map(([k, n]) => `<button data-s="${k}" aria-pressed="${rushSec === k}">${n}</button>`).join('')}</div>
+  <h3>Time</h3><div class="rushpick" id="rm">${[3, 5].map(m => `<button data-m="${m}" aria-pressed="${rushMin === m}">${m} minutes</button>`).join('')}</div>
+  <p><b>Your best here: ${S.rushBest[rushKey()] || 0}</b></p>
+  <button class="go alt" id="rGo" style="min-width:200px">Start the clock</button>
+  <p class="note">Rush results don’t change your rating or points. Every puzzle you miss goes into your mistake review.</p></div>`;
+  app.querySelectorAll('[data-s]').forEach(b => b.onclick = () => { rushSec = b.dataset.s; vRush(); });
+  app.querySelectorAll('[data-m]').forEach(b => b.onclick = () => { rushMin = +b.dataset.m; vRush(); });
+  $('#rGo').onclick = startRush;
+}
+function startRush() {
+  const pool = CATS.filter(c => c.key !== 'mg_classics' && (rushSec === 'all' || c.section === rushSec)).flatMap(c => c.ids.map(id => [P[id][2], id, c.idx]));
+  RUSH = { live: true, end: Date.now() + rushMin * 60000, score: 0, strikes: 0, used: new Set(), miss: [], pool };
+  RUSH.timer = setInterval(() => { if (!RUSH || !RUSH.live) return; const el = $('#rClock'); if (el) el.textContent = rushClock(); if (Date.now() >= RUSH.end) endRush('Time is up!'); }, 250);
+  if (location.hash === '#rush-go') nextRush(); else location.hash = '#rush-go';
+}
+function nextRush() {
+  if (!RUSH || !RUSH.live) return;
+  if (G && G.cg) { try { G.cg.destroy(); } catch (e) {} } G = null;
+  const target = Math.min(2750, 1000 + RUSH.score * 55);
+  let band = 40, cand = [];
+  while (!cand.length && band < 2000) { cand = RUSH.pool.filter(x => !RUSH.used.has(x[1]) && Math.abs(x[0] - target) <= band); band *= 2; }
+  if (!cand.length) return endRush('You solved every puzzle in this track!');
+  const pick = cand[Math.floor(Math.random() * cand.length)];
+  RUSH.used.add(pick[1]); RUSH.cur = { id: pick[1], ci: pick[2] };
+  window.scrollTo(0, 0);
+  vPuzzle(pick[2], pick[1], { kind: 'rush', q: [], i: RUSH.score });
+}
+function rushSolved() {
+  RUSH.score++; snd('win'); setTurn('win', 'Solved! Next one…');
+  const sc = $('#rScore'); if (sc) sc.textContent = RUSH.score;
+  setTimeout(() => { if (RUSH && RUSH.live) nextRush(); }, 450);
+}
+function rushMiss(u) {
+  G.done = true; RUSH.strikes++;
+  const exp = G.p.moves[G.i];
+  RUSH.miss.push({ ...RUSH.cur, rating: G.p.rating }); addReview(G.p.id, G.c.key); save();
+  G.cg.set({ highlight: { custom: new Map([[u.slice(2, 4), 'wrong']]) }, movable: { color: undefined, dests: new Map() } });
+  G.cg.setAutoShapes([{ orig: exp.slice(0, 2), dest: exp.slice(2, 4), brush: 'green' }]);
+  setTurn('bad', 'Missed — the green arrow shows the move.');
+  const st = $('#rStrikes'); if (st) st.textContent = '✖'.repeat(RUSH.strikes) + '○'.repeat(3 - RUSH.strikes);
+  setTimeout(() => { if (!RUSH || !RUSH.live) return; if (RUSH.strikes >= 3) endRush('Three misses.'); else nextRush(); }, 1400);
+}
+function stopRush() { if (RUSH) { RUSH.live = false; clearInterval(RUSH.timer); } }
+function endRush(msg) {
+  if (!RUSH || !RUSH.live) return;
+  stopRush();
+  if (G && G.cg) { try { G.cg.destroy(); } catch (e) {} } G = null;
+  const k = rushKey(), prev = S.rushBest[k] || 0, nb = RUSH.score > prev;
+  if (nb) S.rushBest[k] = RUSH.score;
+  save();
+  app.innerHTML = `<section class="vhead tactics"><div class="wrap"><div class="crumb"><a href="#home">Train</a><span>/</span><a href="#rush">Puzzle Rush</a></div><h1>${esc(msg)}</h1></div></section>
+  <div class="wrap" style="padding:16px 16px 28px"><div class="prog" style="padding-top:0"><div class="kpi"><b>${RUSH.score}</b><span>solved</span></div><div class="kpi"><b>${Math.max(prev, RUSH.score)}</b><span>${nb ? 'new best!' : 'your best'}</span></div><div class="kpi"><b>${RUSH.miss.length}</b><span>missed</span></div><div class="kpi"><b>${rushMin} min</b><span>${esc(rushSec === 'all' ? 'all tracks' : SECTIONS[rushSec].name)}</span></div></div>
+  ${RUSH.miss.length ? `<h3>Puzzles you missed</h3><p class="note">They’re in your mistake review. You can also try them now.</p><div class="plist">${RUSH.miss.map(m => `<button class="pdot o0" data-go="#p-${m.ci}-${m.id}">${esc(CATS[m.ci].name)} · ${m.rating}</button>`).join('')}</div>` : ''}
+  <div class="row"><button class="go alt" id="rAgain">Play again</button><a href="#rush">Change track or time</a></div></div>`;
+  app.querySelectorAll('[data-go]').forEach(b => b.onclick = () => location.hash = b.dataset.go);
+  $('#rAgain').onclick = startRush;
+}
+
+/* ---------- coach ---------- */
+let coachCtx = null, coachAsk = null, chatLog = [], sample = null, busy = false;
+function statsSummary() {
+  const w = weakness(); const ts = tierStats();
+  return { overallRating: Math.round(S.rating), points: S.xp, puzzlesDone: Object.keys(S.rec).length, cleanStreakBest: S.best,
+    byTier: TIERS.map((t, i) => ({ tier: t[0], range: `${t[1]}-${t[2]}`, attempted: ts[i].n, cleanPct: ts[i].n ? Math.round(ts[i].clean / ts[i].n * 100) : null })),
+    themes: w.map(x => ({ theme: x.c.name, section: x.c.section, attempted: x.n, themeSkillRating: x.r, typicalPuzzleRating: x.c.median || x.c.med, cleanPct: x.clean, hintPct: x.hints, avgWrongTries: x.wrong, avgSeconds: x.time })) };
+}
+function puzzleCtx(id) { if (!id || !P[id]) return null; const p = pz(id); const r = S.rec[id]; return { id, fen: p.fen, sideToMoveFirst: p.fen.split(' ')[1] === 'w' ? 'white' : 'black', fullLineSAN: sanLine(p).join(' '), note: 'The first move of fullLineSAN is the opponent’s move that sets up the puzzle; the player solves from the second move. The line is Stockfish-checked by Lichess.', rating: p.rating, themes: p.themes, myResult: r ? ['solution shown', 'solved with heavy help', 'solved with minor help', 'clean solve'][r.o] : 'not finished' }; }
+function vCoach() {
+  setTab('coach');
+  const w = weakness(); const ts = tierStats(); const ctx = puzzleCtx(coachCtx);
+  const ready = w.filter(x => x.n >= 3), early = !ready.length && w.length;
+  const rows = (ready.length ? ready : w).slice(0, 8).map(x => `<div class="wrow ${x.r >= S.rating ? 'good' : ''}"><b>${esc(x.c.name)}</b><div class="bar"><i style="width:${Math.max(4, Math.min(100, (x.r - 800) / 20))}%"></i></div><span>${x.r}</span><span class="note" style="grid-column:1/-1">${x.n} done · ${x.clean}% clean · hints ${x.hints}% · ${x.wrong} wrong tries avg · ${x.time}s avg</span><button data-c="${x.c.idx}">Train ${esc(x.c.name)}</button></div>`).join('');
+  app.innerHTML = `<section class="vhead middlegame"><div class="wrap"><h1>Your coach</h1><p style="margin:6px 0 0">Weak spots are worked out from your own results. The chat explains positions and plans your training.</p></div></section>
+  <div class="wrap"><div class="coach">
+   <div class="panel"><h3>Weakest themes</h3>${early ? '<p class="note">Early estimates \u2014 solve 3+ puzzles in a theme for a reliable rating.</p>' : ''}${rows || '<p class="muted">Solve 3 or more puzzles in a theme to get a skill rating for it. The coach ranks themes by that rating, then by clean-solve rate.</p>'}
+    ${w.filter(x => x.n >= 3).length ? '<div class="row" style="margin-top:12px"><button class="go alt" id="bDrill">Start a 12-puzzle weakness drill</button></div>' : ''}
+    <h3 style="margin-top:20px">By difficulty</h3>${TIERS.map((t, i) => { const x = ts[i]; const pc = x.n ? Math.round(x.clean / x.n * 100) : 0; return `<div class="tierRow"><span>${t[0]}</span><div class="bar"><i style="width:${pc}%;background:var(--cobalt)"></i></div><span class="muted">${x.n ? pc + '% clean of ' + x.n : 'none yet'}</span></div>`; }).join('')}
+    <p class="note" style="margin-top:12px">How it works: each theme has its own Elo-style rating. A clean solve counts as a win against the puzzle’s rating, a solve with a hint or 1–2 wrong tries as a draw, and a solve with heavy help as a loss. This is a simple baseline model.</p></div>
+   <div class="chat"><div class="msgs" id="msgs" aria-live="polite"></div>
+    <div class="sugs" id="sugs"></div>
+    <form class="chatForm" id="cf"><label for="ci" hidden>Message</label><input id="ci" autocomplete="off" placeholder="Ask about your weaknesses or a puzzle"><button>Send</button></form>
+    <p class="note" style="padding:0 14px 10px" id="cnote">${ctx ? `Talking about puzzle ${esc(ctx.id)} (rating ${ctx.rating}). ` : ''}Coach answers are AI-written; puzzle moves come from Lichess’s Stockfish analysis.</p></div>
+  </div></div>`;
+  app.querySelectorAll('[data-c]').forEach(b => b.onclick = () => location.hash = `#cat-${b.dataset.c}`);
+  const bd = $('#bDrill'); if (bd) bd.onclick = startDrill;
+  const sugs = ['What are my biggest weaknesses?', 'Make me a 7-day training plan', ...(ctx ? ['Explain this puzzle move by move'] : [])];
+  $('#sugs').innerHTML = sugs.map(s => `<button type="button">${esc(s)}</button>`).join('');
+  $('#sugs').querySelectorAll('button').forEach(b => b.onclick = () => send(b.textContent));
+  $('#cf').onsubmit = e => { e.preventDefault(); const v = $('#ci').value.trim(); if (v) { $('#ci').value = ''; send(v); } };
+  paintChat();
+  if (!sample) use('sample').then(s => { sample = s; if (!s) noAI(); }).catch(noAI);
+  if (coachAsk) { const q = coachAsk; coachAsk = null; setTimeout(() => send(q), 50); }
+}
+function noAI() { const n = $('#cnote'); if (n) n.textContent = 'The AI chat isn’t available in this view. Your weakness analysis on the left still works.'; }
+function paintChat() {
+  const m = $('#msgs'); if (!m) return;
+  m.innerHTML = chatLog.length ? '' : '<div class="msg a">Hi! I can see your results in every theme. Ask me what to work on, or tap “Why does this work?” after a puzzle.</div>';
+  for (const x of chatLog) { const d = document.createElement('div'); d.className = 'msg ' + (x.role === 'user' ? 'u' : 'a'); d.textContent = x.show ?? x.content; m.append(d); }
+  m.scrollTop = m.scrollHeight;
+}
+async function send(text) {
+  if (busy) return;
+  if (!sample) { try { sample = await use('sample'); } catch (e) {} }
+  if (!sample) { chatLog.push({ role: 'user', content: text }, { role: 'assistant', content: 'The AI chat isn’t available here. Open this page on claude.ai to use it.' }); paintChat(); return; }
+  busy = true;
+  const sys = `You are a strong, friendly chess coach inside a tactics trainer. Be concrete and short (under 200 words unless asked). Use the data below. Never invent moves: when you discuss a puzzle, rely only on fullLineSAN and the FEN; if you are unsure what a move does, say so. Use the get_puzzle tool to look up any other puzzle id.\nPLAYER STATS: ${JSON.stringify(statsSummary())}\nCURRENT PUZZLE: ${JSON.stringify(puzzleCtx(coachCtx))}`;
+  chatLog.push({ role: 'user', content: text }); const ans = { role: 'assistant', content: 'Thinking…' }; chatLog.push(ans); paintChat();
+  const msgs = chatLog.slice(0, -1).map((x, i) => ({ role: x.role, content: i === 0 ? sys + '\n\nPLAYER: ' + x.content : x.content }));
+  try {
+    const r = await sample(msgs, { cache: false, modelTier: 'default', onText: ({ text }) => { ans.content = text; const last = $('#msgs')?.lastElementChild; if (last) { last.textContent = text; $('#msgs').scrollTop = 1e9; } },
+      tools: [{ name: 'get_puzzle', description: 'Look up a puzzle by id: FEN, full solution line in SAN, rating, themes and my result.', inputSchema: { type: 'object', properties: { id: { type: 'string' } }, required: ['id'] }, execute: ({ id }) => puzzleCtx(id) || { error: 'unknown id' } }] });
+    ans.content = r.text || ans.content;
+  } catch (e) { ans.content = e && e.code === 'rate_limited' ? 'The coach is busy. Try again in a minute.' : e && e.code === 'not_granted' ? 'The AI chat needs your permission to run. Tap Send again and allow it.' : 'Something went wrong reaching the coach. Your stats on the left are still up to date.'; }
+  busy = false; paintChat();
+}
+
+/* ---------- progress ---------- */
+function vProgress() {
+  setTab('progress');
+  const recs = Object.values(S.rec); const clean = recs.filter(r => r.o === 3).length; const ts = tierStats();
+  const sec = Object.keys(SECTIONS).map(k => { const cs = CATS.filter(c => c.section === k); let d = 0, t = 0; cs.forEach(c => { const s = catStats(c); d += s.done; t += s.total; }); return `<div class="tierRow"><span>${esc(SECTIONS[k].name.split(' ')[0])}</span><div class="bar"><i style="width:${t ? d / t * 100 : 0}%;background:var(--coral)"></i></div><span class="muted">${d}/${t}</span></div>`; }).join('');
+  const hist = S.hist.slice(-15).reverse().map(h => `<div><span>${esc(CAT[h.c]?.name || h.c)} · ${h.r}</span><span class="muted">${['Solution shown', 'Heavy help', 'Solved', 'Clean'][h.o]}</span></div>`).join('');
+  app.innerHTML = `<section class="vhead endgame"><div class="wrap"><h1>Progress</h1></div></section>
+  <div class="wrap"><div class="prog"><div class="kpi"><b>${S.xp.toLocaleString()}</b><span>points</span></div><div class="kpi"><b>${Math.round(S.rating)}</b><span>puzzle rating</span></div><div class="kpi"><b>${recs.length}</b><span>puzzles done · ${clean} clean</span></div><div class="kpi"><b>${S.best}</b><span>best clean streak</span></div></div>
+  <div class="homeRow"><div class="panel"><h3>Tracks</h3>${sec}<h3 style="margin-top:16px">Clean-solve rate by difficulty</h3>${TIERS.map((t, i) => { const x = ts[i]; const pc = x.n ? Math.round(x.clean / x.n * 100) : 0; return `<div class="tierRow"><span>${t[0]}</span><div class="bar"><i style="width:${pc}%;background:var(--cobalt)"></i></div><span class="muted">${x.n ? pc + '% of ' + x.n : '—'}</span></div>`; }).join('')}</div>
+  <div class="panel"><h3>Recent puzzles</h3><div class="hist">${hist || '<p class="muted">Nothing yet.</p>'}</div></div></div>
+  <div class="panel" style="margin-bottom:28px"><h3>Settings</h3><label class="row" style="min-height:44px"><input type="checkbox" id="oa" ${S.openAll ? 'checked' : ''} style="width:22px;height:22px"> Open all levels (skip the 60% unlock rule)</label>
+  <label class="row" style="min-height:44px"><input type="checkbox" id="snd" ${S.sound ? 'checked' : ''} style="width:22px;height:22px"> Move sounds</label>
+  <p class="note">Mistake review: ${Object.keys(S.rev).length} puzzles waiting, ${dueList().length} due now, ${S.mastered || 0} mastered.</p>
+  <p class="note">Progress saves in this browser and, when you open the page on claude.ai while signed in, to your account so it follows you between devices.</p>
+  <h3 style="margin-top:18px">Move progress to another device</h3>
+  <p class="note">Copy your progress code here, then paste it into Tactics Forge on your other device or browser. Results are merged and nothing is lost.</p>
+  <div class="row"><button class="go" id="xCopy">Copy my progress code</button><span class="note" id="xMsg" aria-live="polite"></span></div>
+  <label for="xIn" class="note" style="display:block;margin-top:10px">Paste a progress code</label>
+  <textarea id="xIn" rows="3" style="width:100%;font:inherit;font-size:16px;border-radius:12px;border:2px solid var(--line);padding:10px;background:var(--bg);color:var(--ink)"></textarea>
+  <div class="row" style="margin:8px 0 18px"><button class="go alt" id="xLoad">Load progress code</button></div>
+  <button class="go ghost" id="rst">Reset all progress</button>
+  <p class="note">Puzzles: ${esc(DATA.source)}, built ${esc(DATA.built)}. Board: chessground and cburnett pieces. Rules: chess.js.</p></div></div>`;
+  $('#oa').onchange = e => { S.openAll = e.target.checked; save(); };
+  $('#snd').onchange = e => { S.sound = e.target.checked; save(); };
+  $('#xCopy').onclick = async () => { const m = $('#xMsg'); try { const code = await packCode(); $('#xIn').value = code; try { await navigator.clipboard.writeText(code); m.textContent = `Copied (${(code.length / 1024).toFixed(1)} KB of text).`; } catch (e) { $('#xIn').select(); m.textContent = 'Copying was blocked here \u2014 the code is in the box below, select it and copy it yourself.'; } } catch (e) { m.textContent = 'Could not make a code in this browser.'; } };
+  $('#xLoad').onclick = async () => { const m = $('#xMsg'); try { const n = await unpackCode($('#xIn').value.trim()); m.textContent = `Loaded \u2014 ${n} puzzle results merged.`; paintHeader(); setTimeout(vProgress, 900); } catch (e) { m.textContent = 'That code didn\u2019t work. Copy the whole code and try again.'; } };
+  $('#rst').onclick = () => { const d = document.createElement('div'); d.className = 'dlg'; d.innerHTML = '<div role="dialog" aria-label="Reset progress"><h3>Reset everything?</h3><p class="muted">This clears points, ratings and every solved puzzle on this device and your account.</p><div class="row"><button class="go" id="y" style="background:var(--coral);color:#fff">Reset</button><button class="go ghost" id="n">Cancel</button></div></div>'; document.body.append(d); d.querySelector('#n').onclick = () => d.remove(); d.querySelector('#y').onclick = async () => { S = blank(); save(); for (const c of CATS) dirty.add(c.key); pushSync(); d.remove(); paintHeader(); vProgress(); }; d.querySelector('#n').focus(); };
+}
+
+/* ---------- progress codes (move progress between devices) ---------- */
+const b64 = u8 => { let s = ''; for (let i = 0; i < u8.length; i += 0x8000) s += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000)); return btoa(s); };
+const unb64 = t => Uint8Array.from(atob(t), c => c.charCodeAt(0));
+async function packCode() {
+  const raw = new TextEncoder().encode(JSON.stringify(S));
+  if (window.CompressionStream) { const z = new Uint8Array(await new Response(new Blob([raw]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer()); return 'TF1z.' + b64(z); }
+  return 'TF1p.' + b64(raw);
+}
+async function unpackCode(code) {
+  code = code.replace(/\s+/g, '');
+  let raw;
+  if (code.startsWith('TF1z.')) raw = new Uint8Array(await new Response(new Blob([unb64(code.slice(5))]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());
+  else if (code.startsWith('TF1p.')) raw = unb64(code.slice(5));
+  else throw new Error('bad code');
+  const T = JSON.parse(new TextDecoder().decode(raw));
+  if (!T || typeof T.rec !== 'object') throw new Error('bad code');
+  let n = 0;
+  for (const [id, r] of Object.entries(T.rec)) if (P[id] && r && typeof r.o === 'number' && (!S.rec[id] || (r.w || 0) > (S.rec[id].w || 0))) { S.rec[id] = { o: Math.max(0, Math.min(3, +r.o | 0)), a: +r.a || 0, h: +r.h || 0, t: +r.t || 0, w: +r.w || 0, p: +r.p || 0, c: String(r.c || '') }; n++; }
+  for (const [id, r] of Object.entries(T.rev || {})) if (P[id] && r && !S.rev[id]) S.rev[id] = { d: +r.d || 0, s: +r.s || 0, c: String(r.c || '') };
+  if ((+T.xp || 0) > S.xp) { S.xp = +T.xp; S.rating = +T.rating || S.rating; S.streak = +T.streak || 0; if (T.cr && typeof T.cr === 'object') { S.cr = {}; for (const [k, v] of Object.entries(T.cr)) if (CAT[k] && v) S.cr[k] = { r: +v.r || 1200, n: +v.n || 0 }; } if (Array.isArray(T.hist)) S.hist = T.hist.slice(-400).filter(h => h && P[h.id]).map(h => ({ id: String(h.id), c: String(h.c), o: Math.max(0, Math.min(3, +h.o | 0)), r: +h.r || 0, w: +h.w || 0 })); }
+  S.best = Math.max(S.best, +T.best || 0); S.mastered = Math.max(S.mastered || 0, +T.mastered || 0);
+  for (const [k, v] of Object.entries(T.rushBest || {})) S.rushBest[k] = Math.max(S.rushBest[k] || 0, +v || 0);
+  for (const c of CATS) dirty.add(c.key);
+  save();
+  return n;
+}
+
+/* ---------- router ---------- */
+function route() {
+  if (!DATA) return;
+  if (G && G.cg) { try { G.cg.destroy(); } catch (e) {} } G = null;
+  const h = location.hash.slice(1) || 'home';
+  if (RUSH && RUSH.live && h !== 'rush-go') stopRush();
+  let m;
+  window.scrollTo(0, 0);
+  if (SECTIONS[h]) return vSection(h);
+  if (h === 'coach') return vCoach();
+  if (h === 'progress') return vProgress();
+  if (h === 'drill') return startDrill();
+  if (h === 'review') return startReview();
+  if (h === 'rush') return vRush();
+  if (h === 'rush-go') return RUSH && RUSH.live ? nextRush() : vRush();
+  if ((m = h.match(/^run-(\d+)$/))) { if (!RUN) return vHome(); const i = +m[1], it = RUN.q[i]; if (!it) return vHome(); RUN.i = i; return vPuzzle(it.ci, it.id, { ...RUN, i }); }
+  if ((m = h.match(/^cat-(\d+)$/))) return vCat(+m[1]);
+  if ((m = h.match(/^lvl-(\d+)-(\d+)$/))) return vCat(+m[1], +m[2]);
+  if ((m = h.match(/^p-(\d+)-([A-Za-z0-9]+)$/))) return vPuzzle(+m[1], m[2]);
+  vHome();
+}
+window.addEventListener('hashchange', route);
+paintHeader();
+loadData().then(() => { route(); setTimeout(pullSync, 0); }).catch(e => { $('#loadMsg').textContent = 'Could not load the puzzles. Reload the page to try again.'; });
+}
+</script>
+</body>
+</html>

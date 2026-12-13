@@ -1,0 +1,21 @@
+# Raw Lichess data (download it yourself, see README)
+data/
+*.zst
+*.parquet
+*.csv
+
+# Build and test output
+node_modules/
+offline/build/
+tests/output/
+__pycache__/
+*.pyc
+
+# Never commit binaries or secrets
+*.exe
+*.dll
+*.dmg
+*.pkg
+.env
+.env.*
+.DS_Store
