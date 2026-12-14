@@ -1,6 +1,6 @@
 # Tactics Forge
 
-[![MIT License](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](LICENSE)
 
 I play chess, and I wanted one place to train tactics properly: every tactical motif, middlegame combinations from real games and endgame tactics, each sorted from standard to hard. I also teach a student, so I wanted something I could share with him that works even when I'm not around.
 
@@ -122,4 +122,8 @@ docs/         screenshots
 
 ## License
 
-Original project code is available under the [MIT License](LICENSE). Third-party components keep their own licenses: the chessground board is GPL-3.0, chess.js is BSD-2-Clause, the piece images are CC BY-SA 3.0 and the puzzles are CC0. See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+Copyright (c) 2026 Lakshan G A.
+
+Tactics Forge is free software under the [GNU General Public License v3.0 or later](LICENSE). I chose the GPL because the board component, chessground, is GPL-3.0, so the whole app follows the same license. You can use, study, change and share it, but if you share a changed version you must share its source code under the same license.
+
+Other components keep their own licenses: chess.js is BSD-2-Clause, the piece images are CC BY-SA 3.0 and the puzzles are CC0. See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).

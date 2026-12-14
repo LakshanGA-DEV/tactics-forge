@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "description": "Chess tactics trainer: rated puzzles by theme, middlegame combinations and endgame tactics.",
-  "license": "MIT",
+  "license": "GPL-3.0-or-later",
   "scripts": {
     "offline": "python3 offline/build_offline.py"
   },
