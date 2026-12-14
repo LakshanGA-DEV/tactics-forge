@@ -9,7 +9,7 @@ D=json.load(open(f'{SITE}/puzzles.json')); cats=[c for c in D['cats'] if c['ids'
 R=[]
 def ok(n,c,i=''): R.append(c); print(('PASS ' if c else 'FAIL ')+n,i)
 async def sq(page,s,orient):
-    b=await page.locator('cg-container').bounding_box(); f=ord(s[0])-97; r=int(s[1])-1
+    b=await page.locator('#board svg.cm-chessboard').bounding_box(); f=ord(s[0])-97; r=int(s[1])-1
     x,y=(f,7-r) if orient=='white' else (7-f,r); w=b['width']/8
     await page.mouse.click(b['x']+w*(x+.5),b['y']+w*(y+.5))
 async def mv(page,u,orient):
@@ -27,7 +27,7 @@ async def main():
         br=await p.chromium.launch(); page=await br.new_page(viewport={'width':1280,'height':900}); errs=[]
         page.on('pageerror',lambda e:errs.append(str(e)))
         async def open_(ci,pid):
-            await page.goto(f'http://localhost:8766/#p-{ci}-{pid}'); await page.wait_for_selector('cg-container'); await page.wait_for_timeout(1300)
+            await page.goto(f'http://localhost:8766/#p-{ci}-{pid}'); await page.wait_for_selector('#board svg.cm-chessboard'); await page.wait_for_timeout(1300)
         # 1 wrong move then solve
         ci=0; pid=cats[0]['ids'][5]; fen,ms=D['p'][pid][0],D['p'][pid][1].split(); o='black' if fen.split()[1]=='w' else 'white'
         await open_(ci,pid); w=wrong_move(fen,ms); await mv(page,w,o)
@@ -38,9 +38,9 @@ async def main():
         # 2 hints 1 and 2
         pid=cats[0]['ids'][6]; fen,ms=D['p'][pid][0],D['p'][pid][1].split(); o='black' if fen.split()[1]=='w' else 'white'
         await open_(0,pid); await page.click('#bHint'); await page.wait_for_timeout(250); t1=await page.locator('#turnTx').inner_text()
-        hl=await page.locator('cg-board square.hint').count()
+        hl=await page.locator('#board .marker.mk-hint').count()
         await page.click('#bHint'); t2=await page.locator('#turnTx').inner_text()
-        ok('hint 1 highlights piece', hl==1 and 'move your' in t1, t1); ok('hint 2 shows arrow', 'arrow' in t2 and await page.locator('svg.cg-shapes g, svg.cg-custom-svgs g, .cg-shapes line').count()>=0, t2)
+        ok('hint 1 highlights piece', hl==1 and 'move your' in t1, t1); ok('hint 2 shows arrow', 'arrow' in t2 and await page.locator('#board .arrow-warning').count()>=1, t2)
         for i in range(1,len(ms),2): await mv(page,ms[i],o)
         h=await page.locator('.result h3').inner_text(); ok('hint2 = Solved with help', h=='Solved with help', h)
         # 3 show solution
@@ -68,8 +68,8 @@ async def main():
         xp=await page.locator('#sXp').inner_text(); await page.reload(); await page.wait_for_timeout(1500)
         ok('progress persists after reload', await page.locator('#sXp').inner_text()==xp, xp)
         # 7 mobile puzzle screen
-        m=await br.new_page(viewport={'width':390,'height':844}); await m.goto(f'http://localhost:8766/#p-{cats[60]["idx"] if "idx" in cats[60] else 60}-{cats[60]["ids"][40]}'); await m.wait_for_selector('cg-container'); await m.wait_for_timeout(1500)
-        bb=await m.locator('cg-container').bounding_box(); sw=await m.evaluate('document.documentElement.scrollWidth')
+        m=await br.new_page(viewport={'width':390,'height':844}); await m.goto(f'http://localhost:8766/#p-{cats[60]["idx"] if "idx" in cats[60] else 60}-{cats[60]["ids"][40]}'); await m.wait_for_selector('#board svg.cm-chessboard'); await m.wait_for_timeout(1500)
+        bb=await m.locator('#board svg.cm-chessboard').bounding_box(); sw=await m.evaluate('document.documentElement.scrollWidth')
         ok('mobile board fits', bb['width']>=340 and sw<=390, (bb['width'],sw)); await m.screenshot(path=str(SHOTS / 'mobile_puzzle.png'),full_page=True)
         await m.goto('http://localhost:8766/#middlegame'); await m.wait_for_timeout(400); await m.screenshot(path=str(SHOTS / 'mobile_mg.png'))
         ok('no page errors', not errs, errs[:2])

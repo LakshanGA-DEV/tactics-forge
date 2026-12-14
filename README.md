@@ -1,6 +1,6 @@
 # Tactics Forge
 
-[![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](LICENSE)
+[![MIT License](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
 I play chess, and I wanted one place to train tactics properly: every tactical motif, middlegame combinations from real games and endgame tactics, each sorted from standard to hard. I also teach a student, so I wanted something I could share with him that works even when I'm not around.
 
@@ -57,7 +57,7 @@ If I rewrite or extend parts of the code myself, I will list them here so it sta
 | Layer | Choice | Why |
 |---|---|---|
 | App | One HTML page with plain JavaScript modules | Simple to host and to bundle into an offline file |
-| Board | chessground (the Lichess board) | Drag and click moves, arrows and highlights that already work well |
+| Board | cm-chessboard, wrapped in a small adapter (`app/board.js`) | MIT-licensed SVG board with drag and click moves, markers and arrows |
 | Rules | chess.js | Legal moves, checkmate detection and SAN notation |
 | Data pipeline | Python, pyarrow, NumPy, python-chess | Reads millions of puzzles quickly and checks every move |
 | Storage | `localStorage`, plus the claude.ai artifact database when signed in | Progress survives reloads |
@@ -102,7 +102,7 @@ Last run: 128 / 128 passed.
 ## Project layout
 
 ```
-app/          the app: index.html, board and rules libraries, puzzles.json
+app/          the app: index.html, board adapter, board and rules libraries, puzzles.json
 pipeline/     theme catalogue, selection, windmill detector, historic games, audit
 scripts/      convert the Lichess export, find windmill puzzles
 offline/      build script and the ready-made offline file
@@ -122,8 +122,6 @@ docs/         screenshots
 
 ## License
 
-Copyright (c) 2026 Lakshan G A.
+Original project code is available under the [MIT License](LICENSE). Third-party components keep their own licenses: the cm-chessboard board is MIT, chess.js is BSD-2-Clause, the piece images are CC BY-SA 3.0 and the puzzles are CC0. See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
-Tactics Forge is free software under the [GNU General Public License v3.0 or later](LICENSE). I chose the GPL because the board component, chessground, is GPL-3.0, so the whole app follows the same license. You can use, study, change and share it, but if you share a changed version you must share its source code under the same license.
-
-Other components keep their own licenses: chess.js is BSD-2-Clause, the piece images are CC BY-SA 3.0 and the puzzles are CC0. See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+An earlier version used the chessground board (GPL-3.0), and for that version the repository was briefly GPL-3.0. I replaced the board with cm-chessboard so the project could stay MIT like my other repositories.

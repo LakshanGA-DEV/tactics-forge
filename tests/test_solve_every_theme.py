@@ -12,7 +12,7 @@ def ok(name, cond, info=''):
     results.append((name, bool(cond), info)); print(('PASS ' if cond else 'FAIL ') + name, info)
 
 async def click_sq(page, sq, orient):
-    box = await page.locator('cg-container').bounding_box()
+    box = await page.locator('#board svg.cm-chessboard').bounding_box()
     f = ord(sq[0]) - 97; r = int(sq[1]) - 1
     if orient == 'white': x, y = f, 7 - r
     else: x, y = 7 - f, r
@@ -21,7 +21,7 @@ async def click_sq(page, sq, orient):
 
 async def play(page, ci, pid, moves, fen, wrong_first=False, hints=0):
     await page.goto(f'http://localhost:8765/#p-{ci}-{pid}')
-    await page.wait_for_selector('cg-container')
+    await page.wait_for_selector('#board svg.cm-chessboard')
     orient = 'black' if fen.split()[1] == 'w' else 'white'
     await page.wait_for_timeout(1300)
     for i in range(1, len(moves), 2):
@@ -33,7 +33,7 @@ async def play(page, ci, pid, moves, fen, wrong_first=False, hints=0):
                 await page.wait_for_timeout(900); continue
         if wrong_first and i == 1:
             # click a legal but (probably) wrong move: pick from chess dests via page
-            alt = await page.evaluate('''(u)=>{const ds=[...document.querySelectorAll('cg-board piece')].length; return null}''', u)
+            pass
         await click_sq(page, u[:2], orient); await page.wait_for_timeout(120)
         await click_sq(page, u[2:4], orient); await page.wait_for_timeout(150)
         if len(u) == 5:

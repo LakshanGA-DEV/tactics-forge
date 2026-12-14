@@ -8,12 +8,12 @@ D=json.load(open(ROOT / 'app' / 'puzzles.json')); cats=[c for c in D['cats'] if 
 R=[]
 def ok(n,c,i=''): R.append(c); print(('PASS ' if c else 'FAIL ')+n,i)
 async def sq(page,s,o):
-    b=await page.locator('cg-container').bounding_box(); f=ord(s[0])-97; r=int(s[1])-1
+    b=await page.locator('#board svg.cm-chessboard').bounding_box(); f=ord(s[0])-97; r=int(s[1])-1
     x,y=(f,7-r) if o=='white' else (7-f,r); w=b['width']/8
     await page.mouse.click(b['x']+w*(x+.5),b['y']+w*(y+.5))
 async def solve(page,ci,pid):
     fen,ms=D['p'][pid][0],D['p'][pid][1].split(); o='black' if fen.split()[1]=='w' else 'white'
-    await page.goto(f'{F}#p-{ci}-{pid}'); await page.wait_for_selector('cg-container'); await page.wait_for_timeout(1300)
+    await page.goto(f'{F}#p-{ci}-{pid}'); await page.wait_for_selector('#board svg.cm-chessboard'); await page.wait_for_timeout(1300)
     for i in range(1,len(ms),2):
         u=ms[i]; await sq(page,u[:2],o); await page.wait_for_timeout(80); await sq(page,u[2:4],o); await page.wait_for_timeout(120)
         if len(u)==5: await page.click(f'.promo button[data-x="{u[4]}"]')

@@ -3,13 +3,14 @@
   "version": "1.0.0",
   "private": true,
   "description": "Chess tactics trainer: rated puzzles by theme, middlegame combinations and endgame tactics.",
-  "license": "GPL-3.0-or-later",
+  "license": "MIT",
   "scripts": {
-    "offline": "python3 offline/build_offline.py"
+    "offline": "python3 offline/build_offline.py",
+    "board": "esbuild scripts/cm-entry.js --bundle --format=esm --minify --target=es2020 \"--banner:js=/*! cm-chessboard 8.15.8 (Chessboard, Markers, Arrows), bundled unmodified. MIT License, Copyright (c) 2017 Stefan Haack. https://github.com/shaack/cm-chessboard */\" --outfile=app/cm-chessboard.js"
   },
   "devDependencies": {
     "chess.js": "1.0.0",
-    "chessground": "9.1.1",
-    "esbuild": "0.24.0"
+    "esbuild": "0.24.0",
+    "cm-chessboard": "8.15.8"
   }
 }
