@@ -11,7 +11,7 @@ Tactics Forge is a puzzle trainer with **5,607 rated puzzles (1000 to 2800) acro
 ## What it does
 
 - **Three tracks:** Tactics (53 themes, every Lichess motif and mating pattern plus a windmill category), Middlegame combinations (13 groups, all from games with titled players, plus 7 famous historic combinations) and Endgame tactics (14 groups).
-- **Levels:** each theme has 10 levels, sorted by puzzle rating. A level unlocks when 60% of the one before it is solved (this can be switched off).
+- **Levels:** each theme has 10 levels, sorted by puzzle rating. Tapping a level opens its next unsolved puzzle. A level unlocks when 60% of the one before it is solved (this can be switched off).
 - **Hints like chess.com:** first the piece, then an arrow, then the move is played for you. Attempts are unlimited; hints and wrong tries only lower the points.
 - **Progress:** points, streaks, an overall puzzle rating and a separate rating for each theme.
 - **Mistake review:** puzzles I miss or need help with come back after 1, 3 and 7 days until I solve them clean.
@@ -48,7 +48,7 @@ This project was built **with AI assistance**. Being clear about that matters to
 | Choosing the direction, approving the plan, getting the Lichess data, testing the app myself and sharing it with my student | Me |
 | Writing the selection pipeline, the verification scripts, the app code, the tests and the first draft of this README | AI-assisted: Claude (Anthropic) |
 | The puzzles themselves | The Lichess community and Lichess's Stockfish analysis (CC0 database) |
-| Making sure it is correct | Automated checks on every puzzle and 174 browser tests. The project does not rely on trusting the AI's output |
+| Making sure it is correct | Automated checks on every puzzle and 176 browser tests. The project does not rely on trusting the AI's output |
 
 If I rewrite or extend parts of the code myself, I will list them here so it stays clear what is independent work and what was AI-assisted.
 
@@ -97,10 +97,10 @@ python3 tests/test_review_rush_flip.py               # mistake review, Puzzle Ru
 python3 tests/test_offline_and_codes.py              # offline file with the network blocked, progress codes (10)
 python3 tests/test_short_window.py                   # short laptop, phone and sideways-phone windows: board stays above the menu (19)
 python3 tests/test_touch.py                          # emulated phone: finger taps and finger drags, incl. promotion (14)
-python3 tests/test_navigation.py                     # buttons work even if the host blocks or lower-cases the address (13)
+python3 tests/test_navigation.py                     # levels open puzzles; buttons work even if the host blocks or lower-cases the address (15)
 ```
 
-Last run: 174 / 174 passed.
+Last run: 176 / 176 passed.
 
 ## Project layout
 

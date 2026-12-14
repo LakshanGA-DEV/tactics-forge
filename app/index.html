@@ -534,7 +534,7 @@ function vHome() {
   app.innerHTML = `<section class="hero"><div class="wrap"><h1>Sharpen your tactics, one rated level at a time.</h1><p>${CATS.length} themes, ${Object.keys(P).length.toLocaleString()} puzzles rated 1000 to 2800, all from real games in the Lichess database.</p></div></section>
   <div class="wrap"><div class="tracks">${tracks}</div>
   <div class="homeRow">
-   <div class="panel"><h3>Pick up where you left off</h3>${cont ? `<p class="muted">${esc(cont.c.name)} · Level ${cont.l + 1}</p><a class="go" style="display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:14px;text-decoration:none" href="#lvl-${cont.c.idx}-${cont.l}">Continue</a>` : `<p class="muted">Start with any track above. Levels go from standard to hard, and you have unlimited attempts on every puzzle.</p><a class="go" style="display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:14px;text-decoration:none" href="#tactics">Start with tactics</a>`}</div>
+   <div class="panel"><h3>Pick up where you left off</h3>${cont ? `<p class="muted">${esc(cont.c.name)} · Level ${cont.l + 1}</p><a class="go" style="display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:14px;text-decoration:none" href="${qref(cont.c.idx, cont.c.levels[cont.l].find(id => !S.rec[id]) || cont.c.levels[cont.l][0])}">Continue</a>` : `<p class="muted">Start with any track above. Levels go from standard to hard, and you have unlimited attempts on every puzzle.</p><a class="go" style="display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:14px;text-decoration:none" href="#tactics">Start with tactics</a>`}</div>
    <div class="panel"><h3>Your weakest themes</h3>${weak.length ? weak.map(w => `<p style="margin:4px 0"><b>${esc(w.c.name)}</b> <span class="muted">— theme rating ${w.r}, ${w.clean}% clean</span></p>`).join('') + `<div class="row" style="margin-top:8px"><a class="go alt" style="display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:14px;text-decoration:none" href="#drill">Drill my weaknesses</a><a href="#coach">Ask the coach</a></div>` : `<p class="muted">Solve at least 3 puzzles in a theme and the coach will rank your weak spots here.</p>`}</div>
   </div>
   <div class="homeRow" style="margin-top:-10px">
@@ -572,11 +572,11 @@ function vCat(ci, li) {
   const L = c.levels[cur];
   app.innerHTML = `<section class="vhead ${c.section}"><div class="wrap"><div class="crumb"><a href="#home">Train</a><span>/</span><a href="#${c.section}">${esc(s.name)}</a><span>/</span></div><h1>${esc(c.name)}</h1><p style="margin:6px 0 0">${esc(c.blurb)}</p><div class="row" style="margin-top:10px">${tierChip(c.median || c.med)}<span class="stars">${starsOf(c.median || c.med)}</span><b>Theme rating ~${c.median || c.med}</b><span>· ${st.done}/${st.total} solved</span></div></div></section>
   <div class="wrap"><div class="levels">${lv}</div>
-  <p class="note">A level unlocks when you solve 60% of the one before it. ${S.openAll ? 'All levels are open (change this in Progress).' : 'You can open every level in Progress.'}</p>
-  <h3 style="margin-top:14px">Level ${cur + 1} puzzles</h3>
+  <p class="note"><b>Tap a level to play it.</b> A level unlocks when you solve 60% of the one before it. ${S.openAll ? 'All levels are open (change this in Progress).' : 'You can open every level in Progress.'}</p>
+  <h3 style="margin-top:14px">Or pick a puzzle from level ${cur + 1}</h3>
   <div class="plist">${L.map((id, k) => { const r = S.rec[id]; return `<button class="pdot ${r ? 'o' + r.o : ''}" data-p="${id}">#${k + 1} · ${P[id][2]}</button>`; }).join('')}</div>
   <div class="row" style="padding-bottom:28px"><button class="go" id="startLvl">${levelDone(L) ? 'Continue level' : 'Start level'} ${cur + 1}</button></div></div>`;
-  app.querySelectorAll('[data-l]').forEach(b => b.onclick = () => go(`#lvl-${ci}-${b.dataset.l}`));
+  app.querySelectorAll('[data-l]').forEach(b => b.onclick = () => { const lv = c.levels[+b.dataset.l]; go(qref(ci, lv.find(id => !S.rec[id]) || lv[0])); });
   app.querySelectorAll('[data-p]').forEach(b => b.onclick = () => go(qref(ci, b.dataset.p)));
   $('#startLvl').onclick = () => { const nx = L.find(id => !S.rec[id]) || L[0]; go(qref(ci, nx)); };
 }
@@ -765,7 +765,7 @@ function nextPuzzle() {
   const lvIdx = c.levels.findIndex(l => l.includes(G.p.id)); const lv = c.levels[lvIdx];
   const un = lv.find(id => !S.rec[id] && id !== G.p.id);
   if (un) return { label: 'Next puzzle', hash: qref(G.ci, un) };
-  if (lvIdx + 1 < c.levels.length && levelOpen(c, lvIdx + 1)) return { label: `Level ${lvIdx + 1} done — go to level ${lvIdx + 2}`, hash: `#lvl-${G.ci}-${lvIdx + 1}` };
+  if (lvIdx + 1 < c.levels.length && levelOpen(c, lvIdx + 1)) { const nl = c.levels[lvIdx + 1]; return { label: `Level ${lvIdx + 1} done — start level ${lvIdx + 2}`, hash: qref(G.ci, nl.find(id => !S.rec[id]) || nl[0]) }; }
   if (at + 1 < flat.length && levelOpen(c, lvIdx + 1)) return { label: 'Next puzzle', hash: qref(G.ci, flat[at + 1]) };
   return { label: 'Back to levels', hash: `#lvl-${G.ci}-${lvIdx}` };
 }
