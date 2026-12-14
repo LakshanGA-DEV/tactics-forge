@@ -479,7 +479,7 @@ async function pullSync() {
         for (const [id, r] of Object.entries(v.recs)) if (!S.rec[id] || (r.w || 0) > (S.rec[id].w || 0)) { S.rec[id] = { ...r }; changed = true; }
       }
     }
-    if (changed) { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} route(); }
+    if (changed) { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} paintHeader(); if (!/^(q-|p-|run-|rush-go)/.test(CUR)) route(CUR); }
     for (const c of CATS) if (c.ids.some(id => S.rec[id])) dirty.add(c.key);
     dirty.add('meta'); pushSync();
   } catch (e) {}
@@ -507,6 +507,7 @@ function makeLevels(ids) {
   const n = ids.length, per = n >= 100 ? 10 : n >= 50 ? 5 : Math.max(3, Math.ceil(n / 10));
   const out = []; for (let i = 0; i < n; i += per) out.push(ids.slice(i, i + per)); return out;
 }
+const qref = (ci, id) => `#q-${ci}-${CATS[ci].ids.indexOf(id)}`;
 const pz = id => { const a = P[id]; return { id, fen: a[0], moves: a[1].split(' '), rating: a[2], themes: a[3].split(' '), game: a[4], src: a[5], name: a[6] || '', alts: a[7] || {} }; };
 const catStats = c => { let done = 0, clean = 0; for (const id of c.ids) { const r = S.rec[id]; if (r) { done++; if (r.o === 3) clean++; } } return { done, clean, total: c.ids.length }; };
 const levelDone = lv => lv.filter(id => S.rec[id] && S.rec[id].o > 0).length;
@@ -559,7 +560,7 @@ function vSection(sec) {
   <div class="cats">${cs.map(c => { const st = catStats(c); const m = c.median || c.med; const ww = w[c.key];
     return `<button class="cat" data-go="#cat-${c.idx}"><h3>${esc(c.name)}</h3><p>${esc(c.blurb)}</p><div class="foot">${tierChip(m)}<span class="stars" aria-label="difficulty">${starsOf(m)}</span><span>~${m}</span><span class="muted">${st.total} puzzles</span>${ww && ww.n >= 3 ? `<span class="${ww.r < S.rating - 50 ? 'weak' : ''}">You: ${ww.r}</span>` : ''}<div class="bar"><i style="width:${st.done / st.total * 100}%"></i></div><span class="muted">${st.done}/${st.total} solved · ${st.clean} clean</span></div></button>`; }).join('') || '<p class="muted">Nothing here yet for this filter.</p>'}</div></div>`;
   app.querySelectorAll('[data-f]').forEach(b => b.onclick = () => { filt = b.dataset.f; vSection(sec); });
-  app.querySelectorAll('[data-go]').forEach(b => b.onclick = () => location.hash = b.dataset.go);
+  app.querySelectorAll('[data-go]').forEach(b => b.onclick = () => go(b.dataset.go));
 }
 function vCat(ci, li) {
   setTab('home');
@@ -575,9 +576,9 @@ function vCat(ci, li) {
   <h3 style="margin-top:14px">Level ${cur + 1} puzzles</h3>
   <div class="plist">${L.map((id, k) => { const r = S.rec[id]; return `<button class="pdot ${r ? 'o' + r.o : ''}" data-p="${id}">#${k + 1} · ${P[id][2]}</button>`; }).join('')}</div>
   <div class="row" style="padding-bottom:28px"><button class="go" id="startLvl">${levelDone(L) ? 'Continue level' : 'Start level'} ${cur + 1}</button></div></div>`;
-  app.querySelectorAll('[data-l]').forEach(b => b.onclick = () => location.hash = `#lvl-${ci}-${b.dataset.l}`);
-  app.querySelectorAll('[data-p]').forEach(b => b.onclick = () => location.hash = `#p-${ci}-${b.dataset.p}`);
-  $('#startLvl').onclick = () => { const nx = L.find(id => !S.rec[id]) || L[0]; location.hash = `#p-${ci}-${nx}`; };
+  app.querySelectorAll('[data-l]').forEach(b => b.onclick = () => go(`#lvl-${ci}-${b.dataset.l}`));
+  app.querySelectorAll('[data-p]').forEach(b => b.onclick = () => go(qref(ci, b.dataset.p)));
+  $('#startLvl').onclick = () => { const nx = L.find(id => !S.rec[id]) || L[0]; go(qref(ci, nx)); };
 }
 
 /* ---------- sounds ---------- */
@@ -606,7 +607,7 @@ function reviewResult(id, catKey, o) {
 }
 let RUN = null;
 const RUNNAME = { drill: 'Weakness drill', review: 'Mistake review', rush: 'Puzzle Rush' };
-function startReview() { const q = dueList().map(([id, r]) => ({ id, ci: CAT[r.c].idx })); if (!q.length) { location.hash = '#home'; return; } RUN = { kind: 'review', q, i: 0 }; location.hash = '#run-0'; }
+function startReview() { const q = dueList().map(([id, r]) => ({ id, ci: CAT[r.c].idx })); if (!q.length) { go('#home'); return; } RUN = { kind: 'review', q, i: 0 }; go('#run-0'); }
 
 /* ---------- puzzle player ---------- */
 let G = null; // current game state
@@ -640,7 +641,7 @@ function vPuzzle(ci, pid, run) {
   cg.set({ movable: { events: { after: onUser } } });
   $('#bFlip').onclick = () => G.cg.toggleOrientation();
   if (run && run.kind === 'rush') $('#bEnd').onclick = () => endRush('You ended the run.');
-  else { $('#bHint').onclick = hint; $('#bSol').onclick = showSolution; $('#bRetry').onclick = () => vPuzzle(ci, pid, run); $('#bCoach').onclick = () => { coachCtx = pid; location.hash = '#coach'; }; }
+  else { $('#bHint').onclick = hint; $('#bSol').onclick = showSolution; $('#bRetry').onclick = () => vPuzzle(ci, pid, run); $('#bCoach').onclick = () => { coachCtx = pid; go('#coach'); }; }
   setTimeout(() => playOpp(), run && run.kind === 'rush' ? 350 : 650);
 }
 function fitBoard() {
@@ -754,18 +755,18 @@ function finish() {
    <div class="btns">${nxt ? `<button class="next" id="bNext">${nxt.label}</button>` : ''}<button class="sol" id="bAgain">Try again</button><button class="sol" id="bWhy">Why does this work?</button></div>
    <p class="note">Themes: ${esc(p.themes.filter(x => !/^(short|long|veryLong|oneMove|crushing|advantage|master|masterVsMaster|superGM|classic)$/.test(x)).join(', '))}. ${p.src === 'classic' ? `From ${esc(p.name)}. Rating is an estimate.` : `<a href="https://lichess.org/${esc(p.game)}" target="_blank" rel="noopener">Open the original game on Lichess</a>`}</p>`;
   $('#btns').hidden = true;
-  if (nxt) $('#bNext').onclick = () => { location.hash = nxt.hash; };
+  if (nxt) $('#bNext').onclick = () => { go(nxt.hash); };
   $('#bAgain').onclick = () => vPuzzle(G.ci, p.id, G.run);
-  $('#bWhy').onclick = () => { coachCtx = p.id; coachAsk = 'Explain why the solution to this puzzle works, move by move, and what pattern I should remember.'; location.hash = '#coach'; };
+  $('#bWhy').onclick = () => { coachCtx = p.id; coachAsk = 'Explain why the solution to this puzzle works, move by move, and what pattern I should remember.'; go('#coach'); };
 }
 function nextPuzzle() {
   if (G.run) { const d = G.run; if (d.i + 1 < d.q.length) return { label: `Next ${d.kind === 'review' ? 'review' : 'drill'} puzzle (${d.i + 2}/${d.q.length})`, hash: `#run-${d.i + 1}` }; return d.kind === 'review' ? { label: 'Review finished \u2014 back home', hash: '#home' } : { label: 'Drill finished \u2014 see coach', hash: '#coach' }; }
   const c = G.c; const flat = c.ids; const at = flat.indexOf(G.p.id);
   const lvIdx = c.levels.findIndex(l => l.includes(G.p.id)); const lv = c.levels[lvIdx];
   const un = lv.find(id => !S.rec[id] && id !== G.p.id);
-  if (un) return { label: 'Next puzzle', hash: `#p-${G.ci}-${un}` };
+  if (un) return { label: 'Next puzzle', hash: qref(G.ci, un) };
   if (lvIdx + 1 < c.levels.length && levelOpen(c, lvIdx + 1)) return { label: `Level ${lvIdx + 1} done — go to level ${lvIdx + 2}`, hash: `#lvl-${G.ci}-${lvIdx + 1}` };
-  if (at + 1 < flat.length && levelOpen(c, lvIdx + 1)) return { label: 'Next puzzle', hash: `#p-${G.ci}-${flat[at + 1]}` };
+  if (at + 1 < flat.length && levelOpen(c, lvIdx + 1)) return { label: 'Next puzzle', hash: qref(G.ci, flat[at + 1]) };
   return { label: 'Back to levels', hash: `#lvl-${G.ci}-${lvIdx}` };
 }
 function eloUpdate(key, pr, s) {
@@ -791,11 +792,11 @@ function weakness() {
 }
 function tierStats() { const t = TIERS.map(() => ({ n: 0, clean: 0, solved: 0 })); for (const [id, r] of Object.entries(S.rec)) { if (!P[id]) continue; const x = t[tierOf(P[id][2])]; x.n++; if (r.o === 3) x.clean++; if (r.o > 0) x.solved++; } return t; }
 function startDrill() {
-  const w = weakness().filter(x => x.n >= 3).slice(0, 3); if (!w.length) { location.hash = '#coach'; return; }
+  const w = weakness().filter(x => x.n >= 3).slice(0, 3); if (!w.length) { go('#coach'); return; }
   const q = [];
   for (const x of w) { const pool = x.c.ids.filter(id => !S.rec[id]).sort((a, b) => Math.abs(P[a][2] - x.r - 50) - Math.abs(P[b][2] - x.r - 50)); pool.slice(0, 4).forEach(id => q.push({ id, ci: x.c.idx })); }
-  if (!q.length) { location.hash = '#coach'; return; }
-  RUN = { kind: 'drill', q, i: 0 }; location.hash = '#run-0';
+  if (!q.length) { go('#coach'); return; }
+  RUN = { kind: 'drill', q, i: 0 }; go('#run-0');
 }
 
 /* ---------- puzzle rush ---------- */
@@ -819,7 +820,7 @@ function startRush() {
   const pool = CATS.filter(c => c.key !== 'mg_classics' && (rushSec === 'all' || c.section === rushSec)).flatMap(c => c.ids.map(id => [P[id][2], id, c.idx]));
   RUSH = { live: true, end: Date.now() + rushMin * 60000, score: 0, strikes: 0, used: new Set(), miss: [], pool };
   RUSH.timer = setInterval(() => { if (!RUSH || !RUSH.live) return; const el = $('#rClock'); if (el) el.textContent = rushClock(); if (Date.now() >= RUSH.end) endRush('Time is up!'); }, 250);
-  if (location.hash === '#rush-go') nextRush(); else location.hash = '#rush-go';
+  if (CUR === 'rush-go') nextRush(); else go('#rush-go');
 }
 function nextRush() {
   if (!RUSH || !RUSH.live) return;
@@ -858,9 +859,9 @@ function endRush(msg) {
   save();
   app.innerHTML = `<section class="vhead tactics"><div class="wrap"><div class="crumb"><a href="#home">Train</a><span>/</span><a href="#rush">Puzzle Rush</a></div><h1>${esc(msg)}</h1></div></section>
   <div class="wrap" style="padding:16px 16px 28px"><div class="prog" style="padding-top:0"><div class="kpi"><b>${RUSH.score}</b><span>solved</span></div><div class="kpi"><b>${Math.max(prev, RUSH.score)}</b><span>${nb ? 'new best!' : 'your best'}</span></div><div class="kpi"><b>${RUSH.miss.length}</b><span>missed</span></div><div class="kpi"><b>${rushMin} min</b><span>${esc(rushSec === 'all' ? 'all tracks' : SECTIONS[rushSec].name)}</span></div></div>
-  ${RUSH.miss.length ? `<h3>Puzzles you missed</h3><p class="note">They’re in your mistake review. You can also try them now.</p><div class="plist">${RUSH.miss.map(m => `<button class="pdot o0" data-go="#p-${m.ci}-${m.id}">${esc(CATS[m.ci].name)} · ${m.rating}</button>`).join('')}</div>` : ''}
+  ${RUSH.miss.length ? `<h3>Puzzles you missed</h3><p class="note">They’re in your mistake review. You can also try them now.</p><div class="plist">${RUSH.miss.map(m => `<button class="pdot o0" data-go="${qref(m.ci, m.id)}">${esc(CATS[m.ci].name)} · ${m.rating}</button>`).join('')}</div>` : ''}
   <div class="row"><button class="go alt" id="rAgain">Play again</button><a href="#rush">Change track or time</a></div></div>`;
-  app.querySelectorAll('[data-go]').forEach(b => b.onclick = () => location.hash = b.dataset.go);
+  app.querySelectorAll('[data-go]').forEach(b => b.onclick = () => go(b.dataset.go));
   $('#rAgain').onclick = startRush;
 }
 
@@ -889,7 +890,7 @@ function vCoach() {
     <form class="chatForm" id="cf"><label for="ci" hidden>Message</label><input id="ci" autocomplete="off" placeholder="Ask about your weaknesses or a puzzle"><button>Send</button></form>
     <p class="note" style="padding:0 14px 10px" id="cnote">${ctx ? `Talking about puzzle ${esc(ctx.id)} (rating ${ctx.rating}). ` : ''}Coach answers are AI-written; puzzle moves come from Lichess’s Stockfish analysis.</p></div>
   </div></div>`;
-  app.querySelectorAll('[data-c]').forEach(b => b.onclick = () => location.hash = `#cat-${b.dataset.c}`);
+  app.querySelectorAll('[data-c]').forEach(b => b.onclick = () => go(`#cat-${b.dataset.c}`));
   const bd = $('#bDrill'); if (bd) bd.onclick = startDrill;
   const sugs = ['What are my biggest weaknesses?', 'Make me a 7-day training plan', ...(ctx ? ['Explain this puzzle move by move'] : [])];
   $('#sugs').innerHTML = sugs.map(s => `<button type="button">${esc(s)}</button>`).join('');
@@ -979,10 +980,24 @@ async function unpackCode(code) {
 }
 
 /* ---------- router ---------- */
-function route() {
+let CUR = '';
+function go(h) {
+  h = String(h || '').replace(/^#/, '') || 'home';
+  route(h);
+  const final = CUR; // a page can forward to another one (Review opens its first puzzle): record where we ended up
+  try { if (location.hash.slice(1) !== final) { SKIP = final; location.hash = final; } } catch (e) {}
+}
+let SKIP = null;
+document.addEventListener('click', e => {
+  const a = e.target.closest && e.target.closest('a[href^="#"]');
+  if (!a || e.defaultPrevented || e.metaKey || e.ctrlKey) return;
+  e.preventDefault(); go(a.getAttribute('href'));
+});
+function route(want) {
   if (!DATA) return;
   if (G && G.cg) { try { G.cg.destroy(); } catch (e) {} } G = null;
-  const h = location.hash.slice(1) || 'home';
+  const h = (typeof want === 'string' ? want : location.hash.slice(1)) || 'home';
+  CUR = h;
   if (RUSH && RUSH.live && h !== 'rush-go') stopRush();
   let m;
   window.scrollTo(0, 0);
@@ -996,10 +1011,11 @@ function route() {
   if ((m = h.match(/^run-(\d+)$/))) { if (!RUN) return vHome(); const i = +m[1], it = RUN.q[i]; if (!it) return vHome(); RUN.i = i; return vPuzzle(it.ci, it.id, { ...RUN, i }); }
   if ((m = h.match(/^cat-(\d+)$/))) return vCat(+m[1]);
   if ((m = h.match(/^lvl-(\d+)-(\d+)$/))) return vCat(+m[1], +m[2]);
-  if ((m = h.match(/^p-(\d+)-([A-Za-z0-9]+)$/))) return vPuzzle(+m[1], m[2]);
+  if ((m = h.match(/^q-(\d+)-(\d+)$/))) { const c = CATS[+m[1]]; return c && c.ids[+m[2]] ? vPuzzle(+m[1], c.ids[+m[2]]) : vHome(); }
+  if ((m = h.match(/^p-(\d+)-([A-Za-z0-9]+)$/i))) { const c = CATS[+m[1]]; const id = c && (P[m[2]] ? m[2] : c.ids.find(x => x.toLowerCase() === m[2].toLowerCase())); return id ? vPuzzle(+m[1], id) : vHome(); }
   vHome();
 }
-window.addEventListener('hashchange', route);
+window.addEventListener('hashchange', () => { const h = location.hash.slice(1) || 'home'; if (h === SKIP) { SKIP = null; return; } if (h !== CUR) route(h); });
 paintHeader();
 loadData().then(() => { route(); setTimeout(pullSync, 0); }).catch(e => { $('#loadMsg').textContent = 'Could not load the puzzles. Reload the page to try again.'; });
 }
