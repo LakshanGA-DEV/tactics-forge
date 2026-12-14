@@ -363,7 +363,7 @@ nav.tabs a[aria-current=page]{background:var(--ink);color:var(--bg)}
 <style>
 .play{display:grid;grid-template-columns:minmax(0,600px) minmax(0,1fr);gap:20px;padding:16px 0 28px;align-items:start}
 @media(max-width:900px){.play{grid-template-columns:minmax(0,1fr);gap:12px;padding-top:10px}}
-.boardBox{width:100%;max-width:600px;margin:0 auto}
+.boardBox{width:100%;max-width:min(600px,calc(100vh - 104px));max-width:min(600px,calc(100dvh - 104px));margin:0 auto}
 .boardBox #board{width:100%;aspect-ratio:1;border-radius:10px;overflow:hidden;touch-action:none}
 .side{display:flex;flex-direction:column;gap:12px}
 .turn{display:flex;align-items:center;gap:10px;border-radius:16px;padding:14px;font-weight:800;font-size:18px;background:var(--card)}
@@ -635,12 +635,20 @@ function vPuzzle(ci, pid, run) {
   $('#board').dataset.pid = pid;
   const ch = new Chess(p.fen);
   const cg = createBoard($('#board'), { fen: p.fen, orientation: colorName(solver) });
+  fitBoard();
   G = { p, c, ci, ch, cg, i: 0, wrong: 0, hint: 0, stepHint: 0, solShown: false, t0: Date.now(), done: false, solver, replay: !!S.rec[pid], run };
   cg.set({ movable: { events: { after: onUser } } });
   $('#bFlip').onclick = () => G.cg.toggleOrientation();
   if (run && run.kind === 'rush') $('#bEnd').onclick = () => endRush('You ended the run.');
   else { $('#bHint').onclick = hint; $('#bSol').onclick = showSolution; $('#bRetry').onclick = () => vPuzzle(ci, pid, run); $('#bCoach').onclick = () => { coachCtx = pid; location.hash = '#coach'; }; }
   setTimeout(() => playOpp(), run && run.kind === 'rush' ? 350 : 650);
+}
+function fitBoard() {
+  requestAnimationFrame(() => {
+    const b = $('#board'), nav = document.querySelector('nav.tabs'); if (!b || !nav) return;
+    const r = b.getBoundingClientRect(), navTop = nav.getBoundingClientRect().top;
+    if (r.bottom > navTop - 8) window.scrollBy(0, Math.min(r.top - 8, r.bottom - navTop + 12));
+  });
 }
 function applyMove(u) {
   const { ch, cg } = G;

@@ -48,7 +48,7 @@ This project was built **with AI assistance**. Being clear about that matters to
 | Choosing the direction, approving the plan, getting the Lichess data, testing the app myself and sharing it with my student | Me |
 | Writing the selection pipeline, the verification scripts, the app code, the tests and the first draft of this README | AI-assisted: Claude (Anthropic) |
 | The puzzles themselves | The Lichess community and Lichess's Stockfish analysis (CC0 database) |
-| Making sure it is correct | Automated checks on every puzzle and 128 browser tests. The project does not rely on trusting the AI's output |
+| Making sure it is correct | Automated checks on every puzzle and 147 browser tests. The project does not rely on trusting the AI's output |
 
 If I rewrite or extend parts of the code myself, I will list them here so it stays clear what is independent work and what was AI-assisted.
 
@@ -95,9 +95,10 @@ python3 tests/test_solve_every_theme.py app 1        # solves a puzzle in every 
 python3 tests/test_hints_levels_promotion.py         # wrong moves, hints, underpromotion, unlocks (12)
 python3 tests/test_review_rush_flip.py               # mistake review, Puzzle Rush, flip board (14)
 python3 tests/test_offline_and_codes.py              # offline file with the network blocked, progress codes (10)
+python3 tests/test_short_window.py                   # short laptop, phone and sideways-phone windows: board stays above the menu (19)
 ```
 
-Last run: 128 / 128 passed.
+Last run: 147 / 147 passed.
 
 ## Project layout
 
