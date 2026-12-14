@@ -467,3 +467,5 @@
 .cm-chessboard .markers .marker.mk-good{fill:#14c38e;opacity:.55}
 .cm-chessboard .markers .marker.mk-dest,.cm-chessboard .markers-top-layer .marker.mk-dest{fill:#12183c;opacity:.35}
 .cm-chessboard .markers .marker.mk-take{stroke:#12183c;stroke-width:3px;fill:none;opacity:.35}
+.cm-chessboard .markers .marker.mk-hover{stroke:#ffc83d;stroke-width:4px;fill:none;opacity:1}
+#board,#board *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}

@@ -48,7 +48,7 @@ This project was built **with AI assistance**. Being clear about that matters to
 | Choosing the direction, approving the plan, getting the Lichess data, testing the app myself and sharing it with my student | Me |
 | Writing the selection pipeline, the verification scripts, the app code, the tests and the first draft of this README | AI-assisted: Claude (Anthropic) |
 | The puzzles themselves | The Lichess community and Lichess's Stockfish analysis (CC0 database) |
-| Making sure it is correct | Automated checks on every puzzle and 147 browser tests. The project does not rely on trusting the AI's output |
+| Making sure it is correct | Automated checks on every puzzle and 161 browser tests. The project does not rely on trusting the AI's output |
 
 If I rewrite or extend parts of the code myself, I will list them here so it stays clear what is independent work and what was AI-assisted.
 
@@ -57,7 +57,7 @@ If I rewrite or extend parts of the code myself, I will list them here so it sta
 | Layer | Choice | Why |
 |---|---|---|
 | App | One HTML page with plain JavaScript modules | Simple to host and to bundle into an offline file |
-| Board | cm-chessboard, wrapped in a small adapter (`app/board.js`) | MIT-licensed SVG board with drag and click moves, markers and arrows |
+| Board | cm-chessboard draws the board; `app/board.js` handles taps and drags with Pointer Events | MIT-licensed SVG board; one input path for mouse, trackpad and touch |
 | Rules | chess.js | Legal moves, checkmate detection and SAN notation |
 | Data pipeline | Python, pyarrow, NumPy, python-chess | Reads millions of puzzles quickly and checks every move |
 | Storage | `localStorage`, plus the claude.ai artifact database when signed in | Progress survives reloads |
@@ -96,9 +96,10 @@ python3 tests/test_hints_levels_promotion.py         # wrong moves, hints, under
 python3 tests/test_review_rush_flip.py               # mistake review, Puzzle Rush, flip board (14)
 python3 tests/test_offline_and_codes.py              # offline file with the network blocked, progress codes (10)
 python3 tests/test_short_window.py                   # short laptop, phone and sideways-phone windows: board stays above the menu (19)
+python3 tests/test_touch.py                          # emulated phone: finger taps and finger drags, incl. promotion (14)
 ```
 
-Last run: 147 / 147 passed.
+Last run: 161 / 161 passed.
 
 ## Project layout
 
