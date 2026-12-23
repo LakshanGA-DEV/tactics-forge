@@ -38,20 +38,6 @@ Tactics Forge is a puzzle trainer with **5,607 rated puzzles (1000 to 2800) acro
 
 Reports: [selection](reports/selection_report.json) and [audit](reports/audit_report.json).
 
-## How this was built: AI-assisted, human-directed
-
-This project was built **with AI assistance**. Being clear about that matters to me, because I want it to be obvious which parts are my own work.
-
-| Part of the work | Who did it |
-|---|---|
-| The idea and the requirements: three tracks, 50+ puzzles per theme, ratings from 1000 to 2800, hints like chess.com, unlimited attempts, progress points, a coach, middlegame combinations from real games | Me |
-| Choosing the direction, approving the plan, getting the Lichess data, testing the app myself and sharing it with my student | Me |
-| Writing the selection pipeline, the verification scripts, the app code, the tests and the first draft of this README | AI-assisted: Claude (Anthropic) |
-| The puzzles themselves | The Lichess community and Lichess's Stockfish analysis (CC0 database) |
-| Making sure it is correct | Automated checks on every puzzle and 176 browser tests. The project does not rely on trusting the AI's output |
-
-If I rewrite or extend parts of the code myself, I will list them here so it stays clear what is independent work and what was AI-assisted.
-
 ## Tech stack
 
 | Layer | Choice | Why |
