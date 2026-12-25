@@ -2,6 +2,8 @@
 
 [![MIT License](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
+**[Live demo](https://tactics-forge-spartanz8.vercel.app/)**: runs in your browser, and progress is saved there.
+
 I play chess, and I wanted one place to train tactics properly: every tactical motif, middlegame combinations from real games and endgame tactics, each sorted from standard to hard. I also teach a student, so I wanted something I could share with him that works even when I'm not around.
 
 Tactics Forge is a puzzle trainer with **5,607 rated puzzles (1000 to 2800) across 80 themes**, all from real games in the Lichess database. Every puzzle was checked before it went into the app.
