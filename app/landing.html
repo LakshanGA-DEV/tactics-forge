@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>tactics-forge — Forge Your Tactics</title>
+    <link rel="stylesheet" href="landing.css">
+  </head>
+  <body>
+    <div class="wrap">
+      <nav>
+        <a class="brand" href="#top"><span class="knight" aria-hidden="true">♞</span>tactics-forge</a>
+        <div class="nav-links">
+          <a href="#tracks">Tracks</a>
+          <a href="#system">The system</a>
+          <a href="#stats">The forge</a>
+          <a class="pill" href="./">Start training</a>
+        </div>
+      </nav>
+
+      <!-- ================= HERO ================= -->
+      <header class="hero" id="top">
+        <div>
+          <p class="kicker">♞ A chess tactics trainer · offline · one file</p>
+          <h1>Forge<br /><span class="outline">your</span><br /><span class="ember">tactics.</span></h1>
+          <p class="lede">
+            <strong>5,607 real puzzles</strong> across <strong>80 themes</strong> — forks, pins, windmills,
+            mates — graded from <strong>1000 to 2800</strong>, with a coach that remembers exactly
+            what you keep missing. No account. No connection. Just the board.
+          </p>
+          <div class="cta-row">
+            <a class="pill big" href="#tracks">Enter the forge →</a>
+            <a class="pill big ghost" href="#system">How it trains you</a>
+          </div>
+          <div class="hero-meta">
+            <span><b>5,607</b> puzzles</span>
+            <span><b>80</b> themes</span>
+            <span><b>1000–2800</b> rating range</span>
+            <span><b>0</b> audit problems</span>
+          </div>
+
+          <div class="ladder">
+            <div class="ladder-head">
+              <span class="lab">Rating ladder</span>
+              <span class="val"><span id="ladderVal">1600</span><small id="ladderName">Club player</small></span>
+            </div>
+            <input type="range" id="ladder" min="1000" max="2800" step="50" value="1600" aria-label="Puzzle rating" />
+            <div class="ladder-ticks"><span>1000</span><span>1400</span><span>1800</span><span>2200</span><span>2600</span><span>2800</span></div>
+            <p class="ladder-note" id="ladderNote">One-move tactics stop being free. Two-move combinations start appearing.</p>
+          </div>
+        </div>
+
+        <div class="board-card">
+          <div class="board-top">
+            <span class="board-title">Live puzzle · <b id="motifName">The Fork</b></span>
+            <span class="to-move"><span class="dot"></span><span id="toMove">White to move</span></span>
+          </div>
+          <div class="motifs" role="group" aria-label="Choose a tactical motif">
+            <button class="motif-btn" data-motif="fork" aria-pressed="true">Fork</button>
+            <button class="motif-btn" data-motif="pin" aria-pressed="false">Pin</button>
+            <button class="motif-btn" data-motif="windmill" aria-pressed="false">Windmill</button>
+            <button class="motif-btn" data-motif="mate" aria-pressed="false">Mate</button>
+          </div>
+          <div class="board-frame">
+            <canvas id="board" width="640" height="640" aria-label="Interactive chessboard showing a tactical puzzle"></canvas>
+          </div>
+          <div class="board-foot">
+            <p class="caption" id="caption"></p>
+            <p class="notation" id="notation"></p>
+            <div class="board-actions">
+              <button class="hint-btn" id="hintBtn">Hint 1 — which piece?</button>
+              <button class="reset-btn" id="resetBtn">Reset</button>
+              <span class="hint-dots" aria-hidden="true"><span id="hd1"></span><span id="hd2"></span><span id="hd3"></span></span>
+            </div>
+          </div>
+        </div>
+      </header>
+    </div>
+
+    <div class="marquee" aria-hidden="true">
+      <div class="marquee-track" id="marqueeTrack"></div>
+    </div>
+
+    <div class="wrap">
+      <!-- ================= MANIFESTO ================= -->
+      <section>
+        <p class="manifesto reveal">
+          Most puzzle apps forget you. <span class="dim">This one tracks every miss,</span>
+          <span class="ember">schedules its return,</span> and drills the theme until it sticks.
+        </p>
+      </section>
+
+      <!-- ================= TRACKS ================= -->
+      <section id="tracks" style="padding-top: 0">
+        <div class="sec-head reveal">
+          <h2>Three<br />tracks<span class="ember">.</span></h2>
+          <p class="sec-sub">Eighty themes, organised the way a coach would organise them — patterns first, then plans, then technique. Tap a track to open it.</p>
+        </div>
+        <div class="reveal">
+          <div class="row open">
+            <button class="row-btn" aria-expanded="true">
+              <span class="row-num">01</span>
+              <span class="row-name">Tactics</span>
+              <span class="row-tag">53 themes</span>
+              <span class="row-plus">+</span>
+            </button>
+            <div class="row-panel">
+              <p>The pattern library. <strong>53 tactical themes</strong> — forks, pins, skewers, deflections, discovered attacks, mating nets — each with <strong>10 levels</strong> that climb from one-move shots to deep combinations. Clear a level at <strong>60%</strong> and the next one unlocks.</p>
+              <div class="chips">
+                <span class="chip hot">Fork</span><span class="chip hot">Pin</span><span class="chip hot">Windmill</span>
+                <span class="chip">Skewer</span><span class="chip">Deflection</span><span class="chip">Decoy</span>
+                <span class="chip">Discovered attack</span><span class="chip">Back-rank mate</span><span class="chip">+ 45 more</span>
+              </div>
+            </div>
+          </div>
+          <div class="row">
+            <button class="row-btn" aria-expanded="false">
+              <span class="row-num">02</span>
+              <span class="row-name">Middlegame</span>
+              <span class="row-tag">13 groups · 7 historic</span>
+              <span class="row-plus">+</span>
+            </button>
+            <div class="row-panel">
+              <p>Where tactics are born. <strong>13 middlegame groups</strong> from master sacrifices and mating attacks to quiet moves — all from games with titled players, plus <strong>7 famous historic combinations</strong>, so you solve the combinations the masters actually found over the board.</p>
+              <div class="chips">
+                <span class="chip">Master sacrifices</span><span class="chip">Mating attacks</span><span class="chip">Kingside assault</span>
+                <span class="chip">Quiet killers</span><span class="chip hot">7 historic combinations</span>
+              </div>
+            </div>
+          </div>
+          <div class="row">
+            <button class="row-btn" aria-expanded="false">
+              <span class="row-num">03</span>
+              <span class="row-name">Endgame</span>
+              <span class="row-tag">14 themes</span>
+              <span class="row-plus">+</span>
+            </button>
+            <div class="row-panel">
+              <p>Technique that converts. <strong>14 endgame themes</strong> — pawn races, rook activity, saving moves — drilled until the winning method is automatic when the clock is low and the position is bare.</p>
+              <div class="chips">
+                <span class="chip">Pawn endgames</span><span class="chip">Rook endgames</span><span class="chip">Promotion races</span>
+                <span class="chip">Save the endgame</span><span class="chip">Zugzwang</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= SYSTEM ================= -->
+      <section id="system" style="padding-top: 0">
+        <div class="sec-head reveal">
+          <h2>The<br />system<span class="ember">.</span></h2>
+          <p class="sec-sub">Not a pile of puzzles — a training loop. Every feature exists to make a pattern permanent.</p>
+        </div>
+        <div class="reveal">
+          <div class="sys-row">
+            <span class="row-num">01</span>
+            <span class="sys-name">10 levels, earned</span>
+            <p class="sys-desc">Every theme has <strong>10 levels</strong>. Score <strong>60%</strong> to unlock the next — difficulty rises only when you've proved the pattern is yours.</p>
+          </div>
+          <div class="sys-row">
+            <span class="row-num">02</span>
+            <span class="sys-name">Hints, staged</span>
+            <p class="sys-desc">Chess.com-style staged hints: first the <strong>piece</strong>, then the <strong>arrow</strong>, then the <strong>move</strong> — exactly like the board above. Help arrives in doses, never all at once.</p>
+          </div>
+          <div class="sys-row">
+            <span class="row-num">03</span>
+            <span class="sys-name">Rating per theme</span>
+            <p class="sys-desc">Points, streaks and a <strong>separate rating for every theme</strong> — so “strong at forks, blind to pins” is a number, not a feeling.</p>
+          </div>
+          <div class="sys-row">
+            <span class="row-num">04</span>
+            <span class="sys-name">Mistakes return</span>
+            <p class="sys-desc">Miss a puzzle and it comes back in <strong>1 day</strong>, then <strong>3</strong>, then <strong>7</strong> — spaced review that turns a blunder into a reflex.</p>
+          </div>
+          <div class="sys-row">
+            <span class="row-num">05</span>
+            <span class="sys-name">Puzzle Rush</span>
+            <p class="sys-desc"><strong>3-minute</strong> and <strong>5-minute</strong> rushes against the clock. Pattern recognition at speed, when there's no time to calculate from scratch.</p>
+          </div>
+          <div class="sys-row">
+            <span class="row-num">06</span>
+            <span class="sys-name">A coach that watches</span>
+            <p class="sys-desc">The coach reads your per-theme ratings and <strong>serves your weakest themes</strong> first — the forge heats the metal that's still soft.</p>
+          </div>
+          <div class="sys-row">
+            <span class="row-num">07</span>
+            <span class="sys-name">One file, offline</span>
+            <p class="sys-desc">The whole trainer is a <strong>single HTML file</strong>. Save it, open it on a plane, in a hall, anywhere — all 5,607 puzzles travel with you.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= STATS ================= -->
+      <section id="stats" style="padding-top: 0">
+        <div class="stats reveal">
+          <h2>Checked like<br />a grandmaster<span style="color: var(--ember-hot)">.</span></h2>
+          <div class="stat-grid">
+            <div class="stat"><div class="num">5,607</div><div class="lab">Puzzles in the forge</div></div>
+            <div class="stat"><div class="num">80</div><div class="lab">Themes across 3 tracks</div></div>
+            <div class="stat"><div class="num">1000–2800</div><div class="lab">Rating range covered</div></div>
+            <div class="stat"><div class="num">0</div><div class="lab">Problems in the audit</div></div>
+          </div>
+          <p class="provenance">
+            Every puzzle comes from the <strong>Lichess puzzle database (CC0)</strong> — real positions from real games,
+            freely licensed. Before shipping, Lichess checked each one with <strong>Stockfish</strong>, and the full set was audited here with
+            <strong>python-chess</strong>: every solution line verified legal and sound. The audit found
+            <strong>0 problems</strong> across all 5,607 puzzles.
+          </p>
+        </div>
+      </section>
+
+      <!-- ================= CLOSING ================= -->
+      <section class="closing" id="closing" style="padding-top: 0">
+        <h2 class="reveal">Your<br /><span style="color: var(--ember)">move.</span></h2>
+        <p class="reveal">Pick a theme, climb its ten levels, and let the coach find your blind spots before your opponents do.</p>
+        <a class="pill big reveal" href="./#tactics">Start with tactics →</a>
+      </section>
+    </div>
+
+    <footer>
+      <div class="wrap">
+        <div class="foot-word" aria-hidden="true">tactics-forge</div>
+        <div class="foot-meta">
+          <span>♞ tactics-forge</span>
+          <span>5,607 puzzles · 80 themes · 1000–2800</span>
+          <span>Puzzles: Lichess CC0 · Audited: python-chess</span>
+        </div>
+      </div>
+    </footer>
+
+    <script src="landing.js"></script>
+  </body>
+</html>
