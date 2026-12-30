@@ -2,6 +2,8 @@
 import json, sys, collections, statistics
 import chess
 from categories import CATEGORIES
+USAGE = 'Usage: python3 audit.py <puzzles.json> [audit.json]\n  audit.json is optional: without it the per-category report is printed but not saved.'
+if len(sys.argv) < 2: sys.exit(USAGE)
 D = json.load(open(sys.argv[1])); P = D['p']
 spec = {c['key']: c for c in CATEGORIES}
 problems = collections.Counter(); per = []
@@ -48,7 +50,8 @@ print('puzzles checked:', len(checked), 'problems:', dict(problems) or 'none')
 bad = [p for p in per if p[-1]]
 print('categories:', len(per), 'with issues:', len(bad))
 for p in bad: print('  ', p)
-json.dump([dict(section=s, key=k, n=n, min=a, max=b, median=m, tiers=t, sources=src, issues=i) for s, k, n, a, b, m, t, src, i in per], open(sys.argv[2], 'w'), indent=1)
+if len(sys.argv) > 2: json.dump([dict(section=s, key=k, n=n, min=a, max=b, median=m, tiers=t, sources=src, issues=i) for s, k, n, a, b, m, t, src, i in per], open(sys.argv[2], 'w'), indent=1)
+else: print('per-category report not saved (no audit.json path given)')
 # summary
 for sec in ('tactics', 'middlegame', 'endgame'):
     ps = [p for p in per if p[0] == sec]

@@ -99,6 +99,7 @@ python3 tests/test_offline_and_codes.py              # offline file with the net
 python3 tests/test_short_window.py                   # short laptop, phone and sideways-phone windows: board stays above the menu (19)
 python3 tests/test_touch.py                          # emulated phone: finger taps and finger drags, incl. promotion (14)
 python3 tests/test_navigation.py                     # levels open puzzles; buttons work even if the host blocks or lower-cases the address (15)
+python3 tests/test_audit_cli.py                      # pipeline/audit.py command line: usage line, optional report path (3)
 ```
 
 Last run: 176 / 176 passed.
