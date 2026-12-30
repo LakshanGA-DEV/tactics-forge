@@ -10,6 +10,19 @@ Tactics Forge is a puzzle trainer with **5,607 rated puzzles (1000 to 2800) acro
 
 ![Home screen](docs/screenshots/home.png)
 
+## Landing page
+
+Open `/landing.html` in the app or the live demo. Everything on it moves and can be tried out.
+
+![Tactics Forge landing page](docs/screenshots/landing-page.webp)
+
+<details>
+<summary>On a phone</summary>
+
+<img src="docs/screenshots/landing-page-phone.webp" alt="Tactics Forge landing page on a phone" width="300">
+
+</details>
+
 ## What it does
 
 - **Three tracks:** Tactics (53 themes, every Lichess motif and mating pattern plus a windmill category), Middlegame combinations (13 groups, all from games with titled players, plus 7 famous historic combinations) and Endgame tactics (14 groups).
