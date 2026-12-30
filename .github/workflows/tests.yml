@@ -1,0 +1,67 @@
+# Puzzle audit and browser tests on Linux. No artifacts, no secrets.
+name: Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# A newer push replaces a run that is still going, to save minutes.
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  audit:
+    name: Puzzle audit
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: python -m pip install chess==2.0.0
+      - name: Audit command-line tests
+        run: python tests/test_audit_cli.py
+      - name: Independent audit of app/puzzles.json
+        shell: bash
+        working-directory: pipeline
+        run: |
+          python audit.py ../app/puzzles.json "$RUNNER_TEMP/audit.json" | tee "$RUNNER_TEMP/audit.txt"
+          grep -q "problems: none" "$RUNNER_TEMP/audit.txt"
+          grep -q "with issues: 0" "$RUNNER_TEMP/audit.txt"
+
+  browser:
+    name: Browser tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: python -m pip install playwright==1.66.1
+      - run: python -m playwright install --with-deps chromium
+      # The test scripts print PASS or FAIL per check, so a FAIL line fails the step.
+      - name: Run the seven browser test files
+        shell: bash
+        run: |
+          status=0
+          for t in "test_solve_every_theme.py app 1" test_hints_levels_promotion.py test_review_rush_flip.py \
+                   test_offline_and_codes.py test_short_window.py test_touch.py test_navigation.py; do
+            echo "::group::$t"
+            python tests/$t 2>&1 | tee "$RUNNER_TEMP/out.txt" || status=1
+            grep -q "^FAIL " "$RUNNER_TEMP/out.txt" && status=1
+            grep -q "^PASS " "$RUNNER_TEMP/out.txt" || status=1
+            echo "::endgroup::"
+          done
+          exit $status
